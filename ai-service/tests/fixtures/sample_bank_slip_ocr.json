@@ -1,0 +1,164 @@
+{
+  "blocks": [
+    {
+      "text": "BANK TRANSFER SLIP",
+      "page": 1,
+      "bbox": [192.0, 44.0, 228.0, 24.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Payment Advice / Transfer Receipt",
+      "page": 1,
+      "bbox": [206.0, 74.0, 200.0, 14.0],
+      "confidence": 0.97,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Slip Number:",
+      "page": 1,
+      "bbox": [50.0, 114.0, 82.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "BTS-7781",
+      "page": 1,
+      "bbox": [195.0, 114.0, 64.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Transfer Reference:",
+      "page": 1,
+      "bbox": [50.0, 138.0, 118.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "UTR-20261115-0091",
+      "page": 1,
+      "bbox": [195.0, 138.0, 132.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Transfer Date:",
+      "page": 1,
+      "bbox": [50.0, 162.0, 86.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "2026-11-15",
+      "page": 1,
+      "bbox": [195.0, 162.0, 74.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Beneficiary:",
+      "page": 1,
+      "bbox": [50.0, 186.0, 74.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Acme Hardware Ltd",
+      "page": 1,
+      "bbox": [195.0, 186.0, 130.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Bank Name:",
+      "page": 1,
+      "bbox": [50.0, 210.0, 72.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Commercial Bank",
+      "page": 1,
+      "bbox": [195.0, 210.0, 112.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Account Number:",
+      "page": 1,
+      "bbox": [50.0, 234.0, 104.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "1002345678",
+      "page": 1,
+      "bbox": [195.0, 234.0, 78.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Currency:",
+      "page": 1,
+      "bbox": [50.0, 258.0, 62.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "USD",
+      "page": 1,
+      "bbox": [195.0, 258.0, 34.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Transfer Amount:",
+      "page": 1,
+      "bbox": [50.0, 282.0, 106.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$55,125.00",
+      "page": 1,
+      "bbox": [195.0, 282.0, 68.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Status:",
+      "page": 1,
+      "bbox": [50.0, 314.0, 44.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Completed",
+      "page": 1,
+      "bbox": [195.0, 314.0, 68.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "document_type": "SUPPLIER_INVOICE",
+  "document_type_confidence": 0.96,
+  "headers": {
+    "supplier_name": {
+      "value": "Acme Industrial Supplies Co., Ltd.",
+      "raw_text": "Acme Industrial Supplies Co., Ltd.",
+      "confidence": 0.97,
+      "source": {
+        "page": 1,
+        "bbox": [48.0, 42.0, 240.0, 18.0],
+        "normalized_bbox": [0.0807, 0.0499, 0.4034, 0.0214]
+      }
+    },
+    "supplier_address": {
+      "value": "123 Sukhumvit Rd, Wattana, Bangkok 10110",
+      "raw_text": "123 Sukhumvit Rd, Wattana, Bangkok 10110",
+      "confidence": 0.94,
+      "source": {
+        "page": 1,
+        "bbox": [48.0, 64.0, 260.0, 14.0],
+        "normalized_bbox": [0.0807, 0.076, 0.437, 0.0166]
+      }
+    },
+    "supplier_tax_id": {
+      "value": "0105551234567",
+      "raw_text": "Tax ID: 0105551234567",
+      "confidence": 0.95,
+      "source": {
+        "page": 1,
+        "bbox": [48.0, 82.0, 165.0, 14.0],
+        "normalized_bbox": [0.0807, 0.0974, 0.2773, 0.0166]
+      }
+    },
+    "document_number": {
+      "value": "INV-2026-00418",
+      "raw_text": "Invoice No: INV-2026-00418",
+      "confidence": 0.98,
+      "source": {
+        "page": 1,
+        "bbox": [390.0, 42.0, 155.0, 14.0],
+        "normalized_bbox": [0.6555, 0.0499, 0.2605, 0.0166]
+      }
+    },
+    "po_reference": {
+      "value": "PO-2026-00109",
+      "raw_text": "PO Ref: PO-2026-00109",
+      "confidence": 0.96,
+      "source": {
+        "page": 1,
+        "bbox": [390.0, 60.0, 148.0, 14.0],
+        "normalized_bbox": [0.6555, 0.0713, 0.2487, 0.0166]
+      }
+    },
+    "grn_reference": {
+      "value": "GRN-2026-00215",
+      "raw_text": "GRN Ref: GRN-2026-00215",
+      "confidence": 0.95,
+      "source": {
+        "page": 1,
+        "bbox": [390.0, 78.0, 154.0, 14.0],
+        "normalized_bbox": [0.6555, 0.0926, 0.2588, 0.0166]
+      }
+    },
+    "invoice_reference": null,
+    "transfer_reference": null,
+    "document_date": {
+      "value": "2026-03-15",
+      "raw_text": "Invoice Date: 15/03/2026",
+      "confidence": 0.96,
+      "source": {
+        "page": 1,
+        "bbox": [390.0, 96.0, 150.0, 14.0],
+        "normalized_bbox": [0.6555, 0.114, 0.2521, 0.0166]
+      }
+    },
+    "due_date": {
+      "value": "2026-04-14",
+      "raw_text": "Due Date: 14/04/2026",
+      "confidence": 0.95,
+      "source": {
+        "page": 1,
+        "bbox": [390.0, 114.0, 140.0, 14.0],
+        "normalized_bbox": [0.6555, 0.1354, 0.2353, 0.0166]
+      }
+    },
+    "delivery_date": null,
+    "transfer_date": null,
+    "currency": {
+      "value": "THB",
+      "raw_text": "Currency: THB",
+      "confidence": 0.98,
+      "source": {
+        "page": 1,
+        "bbox": [390.0, 132.0, 90.0, 14.0],
+        "normalized_bbox": [0.6555, 0.1568, 0.1513, 0.0166]
+      }
+    },
+    "subtotal": {
+      "value": 25000.0,
+      "raw_text": "Subtotal: 25,000.00",
+      "confidence": 0.97,
+      "source": {
+        "page": 1,
+        "bbox": [410.0, 520.0, 135.0, 14.0],
+        "normalized_bbox": [0.6891, 0.6176, 0.2269, 0.0166]
+      }
+    },
+    "tax_amount": {
+      "value": 1750.0,
+      "raw_text": "VAT 7%: 1,750.00",
+      "confidence": 0.97,
+      "source": {
+        "page": 1,
+        "bbox": [410.0, 538.0, 135.0, 14.0],
+        "normalized_bbox": [0.6891, 0.639, 0.2269, 0.0166]
+      }
+    },
+    "discount_amount": null,
+    "additional_charges": null,
+    "grand_total": {
+      "value": 26750.0,
+      "raw_text": "Grand Total: 26,750.00",
+      "confidence": 0.98,
+      "source": {
+        "page": 1,
+        "bbox": [410.0, 558.0, 135.0, 16.0],
+        "normalized_bbox": [0.6891, 0.6627, 0.2269, 0.019]
+      }
+    },
+    "beneficiary_name": null,
+    "bank_name": null,
+    "account_number": null,
+    "transfer_amount": null
+  },
+  "line_items": [
+    {
+      "row_index": 1,
+      "description": {
+        "value": "Stainless Steel Valve DN50",
+        "raw_text": "Stainless Steel Valve DN50",
+        "confidence": 0.96,
+        "source": {
+          "page": 1,
+          "bbox": [110.0, 240.0, 175.0, 14.0],
+          "normalized_bbox": [0.1849, 0.285, 0.2941, 0.0166]
+        }
+      },
+      "product_ref": {
+        "value": "SSV-DN50",
+        "raw_text": "SSV-DN50",
+        "confidence": 0.97,
+        "source": {
+          "page": 1,
+          "bbox": [48.0, 240.0, 56.0, 14.0],
+          "normalized_bbox": [0.0807, 0.285, 0.0941, 0.0166]
+        }
+      },
+      "unit": {
+        "value": "PCS",
+        "raw_text": "PCS",
+        "confidence": 0.96,
+        "source": {
+          "page": 1,
+          "bbox": [340.0, 240.0, 28.0, 14.0],
+          "normalized_bbox": [0.5714, 0.285, 0.0471, 0.0166]
+        }
+      },
+      "quantity": {
+        "value": 10.0,
+        "raw_text": "10",
+        "confidence": 0.98,
+        "source": {
+          "page": 1,
+          "bbox": [300.0, 240.0, 24.0, 14.0],
+          "normalized_bbox": [0.5042, 0.285, 0.0403, 0.0166]
+        }
+      },
+      "unit_price": {
+        "value": 1500.0,
+        "raw_text": "1,500.00",
+        "confidence": 0.97,
+        "source": {
+          "page": 1,
+          "bbox": [390.0, 240.0, 56.0, 14.0],
+          "normalized_bbox": [0.6555, 0.285, 0.0941, 0.0166]
+        }
+      },
+      "line_total": {
+        "value": 15000.0,
+        "raw_text": "15,000.00",
+        "confidence": 0.98,
+        "source": {
+          "page": 1,
+          "bbox": [475.0, 240.0, 70.0, 14.0],
+          "normalized_bbox": [0.7983, 0.285, 0.1176, 0.0166]
+        }
+      },
+      "row_confidence": 0.97,
+      "source": {
+        "page": 1,
+        "bbox": [48.0, 240.0, 497.0, 14.0],
+        "normalized_bbox": [0.0807, 0.285, 0.8353, 0.0166]
+      }
+    },
+    {
+      "row_index": 2,
+      "description": {
+        "value": "Industrial Pressure Gauge 0-10 Bar",
+        "raw_text": "Industrial Pressure Gauge 0-10 Bar",
+        "confidence": 0.95,
+        "source": {
+          "page": 1,
+          "bbox": [110.0, 260.0, 190.0, 14.0],
+          "normalized_bbox": [0.1849, 0.3088, 0.3193, 0.0166]
+        }
+      },
+      "product_ref": {
+        "value": "IPG-10B",
+        "raw_text": "IPG-10B",
+        "confidence": 0.97,
+        "source": {
+          "page": 1,
+          "bbox": [48.0, 260.0, 52.0, 14.0],
+          "normalized_bbox": [0.0807, 0.3088, 0.0874, 0.0166]
+        }
+      },
+      "unit": {
+        "value": "PCS",
+        "raw_text": "PCS",
+        "confidence": 0.96,
+        "source": {
+          "page": 1,
+          "bbox": [340.0, 260.0, 28.0, 14.0],
+          "normalized_bbox": [0.5714, 0.3088, 0.0471, 0.0166]
+        }
+      },
+      "quantity": {
+        "value": 20.0,
+        "raw_text": "20",
+        "confidence": 0.98,
+        "source": {
+          "page": 1,
+          "bbox": [300.0, 260.0, 24.0, 14.0],
+          "normalized_bbox": [0.5042, 0.3088, 0.0403, 0.0166]
+        }
+      },
+      "unit_price": {
+        "value": 500.0,
+        "raw_text": "500.00",
+        "confidence": 0.97,
+        "source": {
+          "page": 1,
+          "bbox": [390.0, 260.0, 50.0, 14.0],
+          "normalized_bbox": [0.6555, 0.3088, 0.084, 0.0166]
+        }
+      },
+      "line_total": {
+        "value": 10000.0,
+        "raw_text": "10,000.00",
+        "confidence": 0.98,
+        "source": {
+          "page": 1,
+          "bbox": [475.0, 260.0, 70.0, 14.0],
+          "normalized_bbox": [0.7983, 0.3088, 0.1176, 0.0166]
+        }
+      },
+      "row_confidence": 0.9683,
+      "source": {
+        "page": 1,
+        "bbox": [48.0, 260.0, 497.0, 14.0],
+        "normalized_bbox": [0.0807, 0.3088, 0.8353, 0.0166]
+      }
+    }
+  ],
+  "overall_confidence": 0.965,
+  "needs_review": false,
+  "review_reasons": [],
+  "raw_text": "Acme Industrial Supplies Co., Ltd.\n123 Sukhumvit Rd, Wattana, Bangkok 10110\nTax ID: 0105551234567\nInvoice No: INV-2026-00418\nPO Ref: PO-2026-00109\nGRN Ref: GRN-2026-00215\nInvoice Date: 15/03/2026\nDue Date: 14/04/2026\nCurrency: THB\nSSV-DN50 Stainless Steel Valve DN50 10 PCS 1,500.00 15,000.00\nIPG-10B Industrial Pressure Gauge 0-10 Bar 20 PCS 500.00 10,000.00\nSubtotal: 25,000.00\nVAT 7%: 1,750.00\nGrand Total: 26,750.00"
+}
