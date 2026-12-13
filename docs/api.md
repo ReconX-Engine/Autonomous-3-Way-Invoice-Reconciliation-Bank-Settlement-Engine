@@ -35,6 +35,6 @@ Create a user with `full_name`, `email`, `password`, `confirm_password`, and `ro
 | GET | `/inbound/{id}/file` | Public | View or download an inbound document file inline |
 | DELETE | `/inbound/{id}` | Public | Delete an inbound document record and its stored file |
 | POST | `/webhooks/telegram` | Public | Telegram document intake webhook |
-| GET | `/telegram/feed` | Public | List recent Telegram-extracted inbound documents |
+| GET | `/telegram/feed` | Public | List non-deleted Telegram documents with linked PDF OCR status |
 
-OCR job submission and status endpoints belong to the separate OCR service on port `8000`: `POST /jobs` accepts one PDF or image per request, and `GET /jobs/{job_id}` returns its status and result. The Go API's `/pdf/submit` route queues its uploaded PDF automatically. OCR status and extracted data for those documents are also saved to the PDF database record.
+OCR job submission and status endpoints belong to the separate OCR service on port `8000`: `POST /jobs` accepts one PDF or image per request, and `GET /jobs/{job_id}` returns its status and result. The Go API's `/pdf/submit` route queues uploaded PDFs automatically. Telegram PDF, JPEG, and PNG submissions are also sent to the same `ocr:jobs` Redis stream. PDF OCR results are saved to the PDF database record; image-only jobs retain status and results in Redis for seven days, and the bot sends their job ID in its reply.

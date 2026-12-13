@@ -17,6 +17,7 @@ const (
 type OCRJob struct {
 	JobID                  string `json:"job_id"`
 	DocumentID             string `json:"document_id"`
+	Source                 string `json:"source,omitempty"`
 	FilePath               string `json:"file_path"`
 	ForceOCR               bool   `json:"force_ocr"`
 	RemoveFileOnCompletion bool   `json:"remove_file_on_completion"`
@@ -48,8 +49,8 @@ func (q *Queue) EnqueueOCRJob(
 	ctx context.Context,
 	job OCRJob,
 ) error {
-	if job.JobID == "" || job.DocumentID == "" || job.FilePath == "" {
-		return fmt.Errorf("OCR job requires job ID, document ID, and file path")
+	if err := validateOCRJob(job); err != nil {
+		return err
 	}
 
 	payload, err := json.Marshal(job)
@@ -74,4 +75,11 @@ func (q *Queue) EnqueueOCRJob(
 	})
 	_, err = pipe.Exec(ctx)
 	return err
+}
+
+func validateOCRJob(job OCRJob) error {
+	if job.JobID == "" || job.FilePath == "" {
+		return fmt.Errorf("OCR job requires job ID and file path")
+	}
+	return nil
 }

@@ -219,7 +219,8 @@ def resolve_file_path(file_path):
 
 def update_document(job, status, result=None, error=None):
     document_id = job.get("document_id")
-    if not document_id:
+    source = job.get("source", "")
+    if not document_id and source != "telegram":
         return False
 
     extracted_text = None
@@ -233,28 +234,41 @@ def update_document(job, status, result=None, error=None):
         extracted_data = Jsonb(result)
 
     with psycopg.connect(**DATABASE_SETTINGS) as connection:
-        cursor = connection.execute(
-            """
-            UPDATE pdfs
-            SET status = %s,
-                extracted_text = %s,
-                extracted_data = %s,
-                error_message = %s,
-                processed_at = CASE WHEN %s = 'processing' THEN NULL ELSE now() END
-            WHERE id = %s
-            """,
-            (
-                status,
-                extracted_text,
-                extracted_data,
-                error[:2000] if error else None,
-                status,
-                document_id,
-            ),
-        )
-        if cursor.rowcount != 1:
-            raise ValueError("No PDF document found for OCR job " + document_id)
-    return True
+        if document_id:
+            cursor = connection.execute(
+                """
+                UPDATE pdfs
+                SET status = %s,
+                    extracted_text = %s,
+                    extracted_data = %s,
+                    error_message = %s,
+                    processed_at = CASE WHEN %s = 'processing' THEN NULL ELSE now() END
+                WHERE id = %s
+                """,
+                (
+                    status,
+                    extracted_text,
+                    extracted_data,
+                    error[:2000] if error else None,
+                    status,
+                    document_id,
+                ),
+            )
+            if cursor.rowcount != 1:
+                raise ValueError("No PDF document found for OCR job " + document_id)
+
+        if source == "telegram":
+            cursor = connection.execute(
+                """
+                UPDATE inbound_documents
+                SET status = upper(%s)
+                WHERE source = %s AND storage_path = %s
+                """,
+                (status, source, job["file_path"]),
+            )
+            if cursor.rowcount != 1:
+                raise ValueError("No Telegram inbound document found for OCR job " + job["job_id"])
+    return bool(document_id or source == "telegram")
 
 
 def process_message(client, consumer, message_id, fields, telemetry):

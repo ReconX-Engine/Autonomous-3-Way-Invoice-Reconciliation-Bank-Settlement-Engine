@@ -101,13 +101,15 @@ This polling needs no public URL or tunnel. The `POST /webhooks/gmail` Pub/Sub r
 
 ### Configure Telegram document intake
 
-Telegram intake receives invoice documents and photos sent to a bot, stores them under `uploads/telegram`, and records them in PostgreSQL. PDF files are also added to the PDF document list. Intake does not itself run OCR or reconciliation.
+Telegram intake stores supported PDF, JPEG, and PNG files in the same `uploads` directory used by manual uploads, records them in PostgreSQL, and enqueues them on the same Redis `ocr:jobs` stream. Telegram PDFs are linked to their PDF database record, so the worker saves their OCR result there; standalone image jobs retain their result in Redis for seven days. The bot replies with the OCR job ID. Other file types are stored as inbound documents but are not queued for OCR.
+
+The OCR worker is not started by the default Compose stack. To process Telegram jobs after they are queued, start the OCR profile from `BACKEND` with `docker compose --profile ocr up -d --build`; without the worker, jobs remain in Redis until it starts.
 
 By default (`TELEGRAM_MODE=polling`), the API clears any old webhook and polls Telegram directly using `getUpdates`, so it works on `localhost` without `ngrok`. If you prefer webhook mode, set `TELEGRAM_MODE=webhook` in `BACKEND/.env` and follow steps 4–5 below.
 
 1. Create a bot with Telegram's **@BotFather** and copy its token. If a token has been exposed, revoke it with BotFather and create a replacement.
 2. Set `TELEGRAM_BOT_TOKEN` in `BACKEND/.env`. Keep this file private. Restart the API whenever you change the token; the running process does not reload `.env`.
-3. Start the API. From `BACKEND`, use `docker compose up -d --build` for Docker Compose (host port `8081`), or `go run ./cmd` for a local Go run (host port `8080`).
+3. Start the API and OCR worker. From `BACKEND`, use `docker compose --profile ocr up -d --build` for Docker Compose (host port `8081`), or `go run ./cmd` for a local Go run (host port `8080`). When running the Go API locally, the OCR worker must also run locally with access to the same `BACKEND/uploads` directory; a container worker cannot read files written only to the host.
 4. Give Telegram a public HTTPS URL for the local API. Docker Compose starts a Cloudflare Quick Tunnel (`tunnel` service) automatically with the API, so no extra terminal is needed. It forwards to `http://api:8080` inside the Docker network and uses HTTP/2, which works on networks that block QUIC/UDP. Find the current public URL with:
 
    ```powershell

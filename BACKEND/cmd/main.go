@@ -105,7 +105,7 @@ func main() {
 
 	emailService := email.NewService(repository)
 
-	// Register the active mailbox automatically when Gmail client is already authorized.
+
 	if gmailClient != nil {
 		mailboxAddr := env.GetString("GMAIL_MAILBOX_ADDRESS", "")
 		if mailboxAddr == "" {
@@ -138,6 +138,7 @@ func main() {
 		Client:     telegram.NewClient(botToken),
 		Store:      telegram.NewPgStore(pool),
 		PdfService: pdfService,
+		OCRQueue:   ocrQueue,
 		Log:        logger,
 	}
 
