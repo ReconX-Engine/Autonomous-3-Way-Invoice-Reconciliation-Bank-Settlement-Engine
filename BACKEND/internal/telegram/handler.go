@@ -1,6 +1,7 @@
 package telegram
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -17,6 +18,8 @@ import (
 	"time"
 
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/pdf"
+	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/queue"
+	"github.com/google/uuid"
 )
 
 var allowedMime = map[string]string{
@@ -33,7 +36,12 @@ type Handler struct {
 	Client     *Client
 	Store      DocStore
 	PdfService pdf.Service
+	OCRQueue   OCRJobEnqueuer
 	Log        *slog.Logger
+}
+
+type OCRJobEnqueuer interface {
+	EnqueueOCRJob(context.Context, queue.OCRJob) error
 }
 
 func (h *Handler) Receive(w http.ResponseWriter, r *http.Request) {
@@ -138,7 +146,7 @@ func (h *Handler) handleMessage(ctx context.Context, msg *Message) error {
 		if val, ok := allowedMime[mimeType]; ok {
 			ext = val
 		} else {
-			ext = ".pdf"
+			ext = ".bin"
 		}
 		filename += ext
 	}
@@ -183,17 +191,21 @@ func (h *Handler) handleMessage(ctx context.Context, msg *Message) error {
 		}
 	}
 
+	if strings.EqualFold(ext, ".bin") && bytes.HasPrefix(data, []byte("%PDF")) {
+		filename = strings.TrimSuffix(filename, ext) + ".pdf"
+		ext = ".pdf"
+	}
+
 	uploadDir := h.UploadDir
 	if uploadDir == "" {
 		uploadDir = "uploads"
 	}
-	targetDir := filepath.Join(uploadDir, "telegram")
-	if err := os.MkdirAll(targetDir, 0750); err != nil {
+	if err := os.MkdirAll(uploadDir, 0750); err != nil {
 		return fmt.Errorf("create storage directory: %w", err)
 	}
 
 	safeName := unsafeChars.ReplaceAllString(filename, "_")
-	savedPath := filepath.Join(targetDir, msgIDStr+"_"+safeName)
+	savedPath := filepath.Join(uploadDir, msgIDStr+"_"+safeName)
 	if err := os.WriteFile(savedPath, data, 0640); err != nil {
 		return fmt.Errorf("write telegram file to disk: %w", err)
 	}
@@ -219,34 +231,82 @@ func (h *Handler) handleMessage(ctx context.Context, msg *Message) error {
 		}
 	}
 
-	if strings.EqualFold(ext, ".pdf") && h.PdfService != nil {
-		storedName := filename
-		if !strings.HasPrefix(strings.ToLower(filename), "[telegram]") {
-			storedName = fmt.Sprintf("[telegram] %s", filename)
+	isPDF := strings.EqualFold(ext, ".pdf") || strings.EqualFold(mimeType, "application/pdf")
+	isOCRImage := strings.EqualFold(ext, ".jpg") ||
+		strings.EqualFold(ext, ".jpeg") ||
+		strings.EqualFold(ext, ".png") ||
+		strings.EqualFold(mimeType, "image/jpeg") ||
+		strings.EqualFold(mimeType, "image/png")
+	ocrQueued := false
+	ocrJobID := ""
+	if isPDF || isOCRImage {
+		if h.OCRQueue == nil {
+			h.notifyOCRQueueFailure(ctx, msg)
+			return fmt.Errorf("OCR queue is not configured for Telegram submissions")
 		}
-		_, err := h.PdfService.CreatePdf(ctx, pdf.CreatePdfPayload{
-			OriginalName: storedName,
-			StoredPath:   filepath.ToSlash(savedPath),
-			SizeBytes:    int64(len(data)),
-			Sha256:       shaHex,
-		})
-		if err != nil {
-			h.logger().Warn("could not record into pdfs table (duplicate or error)", "err", err)
+		job := queue.OCRJob{
+			JobID:    uuid.NewString(),
+			Source:   "telegram",
+			FilePath: filepath.ToSlash(savedPath),
 		}
+		if isPDF && h.PdfService != nil {
+			storedName := filename
+			if !strings.HasPrefix(strings.ToLower(filename), "[telegram]") {
+				storedName = fmt.Sprintf("[telegram] %s", filename)
+			}
+			pdfRecord, err := h.PdfService.CreatePdf(ctx, pdf.CreatePdfPayload{
+				OriginalName: storedName,
+				StoredPath:   filepath.ToSlash(savedPath),
+				SizeBytes:    int64(len(data)),
+				Sha256:       shaHex,
+			})
+			if err != nil {
+				h.logger().Warn("could not link Telegram PDF to the PDF database record; queueing without database result linkage", "err", err)
+			} else {
+				job.JobID = pdfRecord.ID.String()
+				job.DocumentID = pdfRecord.ID.String()
+				job.FilePath = pdfRecord.StoredPath
+			}
+		}
+		ocrJobID = job.JobID
+		if err := h.OCRQueue.EnqueueOCRJob(ctx, job); err != nil {
+			h.notifyOCRQueueFailure(ctx, msg)
+			return fmt.Errorf("enqueue Telegram OCR job %s: %w", job.JobID, err)
+		}
+		ocrQueued = true
 	}
 
 	h.logger().Info("stored telegram document", "path", savedPath, "sender", sender)
 
 	if msg.From != nil {
-		replyText := fmt.Sprintf("✅ Document received: *%s*\nStatus: Queued for 3-Way Reconciliation\nHash: `%s...`",
-			filename, shaHex[:12])
-		if isPhoto {
-			replyText = "📸 Invoice photo received!\nStatus: Queued for OCR & 3-Way Reconciliation"
+		var replyText string
+		switch {
+		case ocrQueued:
+			replyText = fmt.Sprintf("✅ Document received and queued for OCR.\nJob ID: `%s`\nHash: `%s...`", ocrJobID, shaHex[:12])
+		case isPhoto:
+			replyText = "📸 Image received and stored. OCR supports PDF, JPEG, and PNG files."
+		default:
+			replyText = fmt.Sprintf("✅ Document received and stored: %s\nOCR supports PDF, JPEG, and PNG files.", filename)
 		}
-		_ = h.Client.SendMessage(ctx, msg.From.ID, replyText)
+		if err := h.Client.SendMessage(ctx, msg.From.ID, replyText); err != nil {
+			h.logger().Warn("failed to send Telegram intake confirmation", "err", err)
+		}
 	}
 
 	return nil
+}
+
+func (h *Handler) notifyOCRQueueFailure(ctx context.Context, msg *Message) {
+	if msg.From == nil || h.Client == nil {
+		return
+	}
+	if err := h.Client.SendMessage(
+		ctx,
+		msg.From.ID,
+		"⚠️ Your document was received, but could not be queued for OCR. Please contact an administrator.",
+	); err != nil {
+		h.logger().Warn("failed to notify Telegram sender about OCR queue failure", "err", err)
+	}
 }
 
 func (h *Handler) GetFeed(w http.ResponseWriter, r *http.Request) {
@@ -263,8 +323,15 @@ func (h *Handler) GetFeed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	visibleDocs := make([]InboundDocument, 0, len(docs))
+	for _, doc := range docs {
+		if !strings.EqualFold(doc.Status, "DELETED") {
+			visibleDocs = append(visibleDocs, doc)
+		}
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(docs)
+	_ = json.NewEncoder(w).Encode(visibleDocs)
 }
 
 func (h *Handler) logger() *slog.Logger {

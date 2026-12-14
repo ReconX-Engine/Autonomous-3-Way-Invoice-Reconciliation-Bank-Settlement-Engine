@@ -53,11 +53,19 @@ func (s *PgStore) ListRecent(ctx context.Context, source string, limit int) ([]I
 		limit = 10
 	}
 	rows, err := s.DB.Query(ctx, `
-		SELECT id, source, external_message_id, sender, media_id, mime_type,
-		       original_filename, storage_path, sha256, size_bytes, status, received_at
-		FROM inbound_documents
-		WHERE source = $1
-		ORDER BY received_at DESC
+		SELECT d.id, d.source, d.external_message_id, d.sender, d.media_id, d.mime_type,
+		       d.original_filename, d.storage_path, d.sha256, d.size_bytes,
+		       COALESCE((
+		           SELECT p.status
+		           FROM pdfs p
+		           WHERE p.sha256 = d.sha256
+		           ORDER BY p.uploaded_at DESC
+		           LIMIT 1
+		       ), d.status) AS status,
+		       d.received_at
+		FROM inbound_documents d
+		WHERE d.source = $1 AND d.status != 'DELETED'
+		ORDER BY d.received_at DESC
 		LIMIT $2`,
 		source, limit,
 	)

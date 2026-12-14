@@ -89,6 +89,7 @@ func (app *application) mount() http.Handler {
 			Client:     telegram.NewClient(botToken),
 			Store:      telegram.NewPgStore(app.db),
 			PdfService: app.pdfService,
+			OCRQueue:   app.ocrQueue,
 		}
 	}
 

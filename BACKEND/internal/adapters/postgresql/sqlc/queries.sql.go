@@ -501,7 +501,7 @@ func (q *Queries) ListInboundDocumentsBySource(ctx context.Context, arg ListInbo
 }
 
 const listPdf = `-- name: ListPdf :many
-SELECT id, original_name, size_bytes, status, uploaded_at
+SELECT id, original_name, size_bytes, sha256, status, uploaded_at
 FROM pdfs
 ORDER BY uploaded_at DESC
 `
@@ -510,6 +510,7 @@ type ListPdfRow struct {
 	ID           pgtype.UUID        `json:"id"`
 	OriginalName string             `json:"original_name"`
 	SizeBytes    int64              `json:"size_bytes"`
+	Sha256       string             `json:"sha256"`
 	Status       string             `json:"status"`
 	UploadedAt   pgtype.Timestamptz `json:"uploaded_at"`
 }
@@ -527,6 +528,7 @@ func (q *Queries) ListPdf(ctx context.Context) ([]ListPdfRow, error) {
 			&i.ID,
 			&i.OriginalName,
 			&i.SizeBytes,
+			&i.Sha256,
 			&i.Status,
 			&i.UploadedAt,
 		); err != nil {
