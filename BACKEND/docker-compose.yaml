@@ -84,6 +84,8 @@ services:
       GMAIL_FRONTEND_URL: ${GMAIL_FRONTEND_URL:-http://localhost:5173/}
       GMAIL_TOKEN_FILE: /app/tokens/gmail-token.json
       GMAIL_POLL_INTERVAL: ${GMAIL_POLL_INTERVAL:-30s}
+      GMAIL_OCR_FILTER_ENABLED: ${GMAIL_OCR_FILTER_ENABLED:-true}
+      GMAIL_SYNC_QUERY: ${GMAIL_SYNC_QUERY:-}
       GOOSE_DBSTRING: "host=db user=invoice_app password=${POSTGRES_PASSWORD:-password123} dbname=invoice_reconciliation sslmode=disable"
       REDIS_ADDR: redis:6379
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-9023300130:AAEp8JhyhqMi_1YgwwxRPWKTM997Jf_1TJo}

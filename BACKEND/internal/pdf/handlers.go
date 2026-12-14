@@ -212,12 +212,22 @@ func (h *handler) CreatePdf(w http.ResponseWriter, r *http.Request) {
 	pdf, err := h.service.CreatePdf(r.Context(), payload)
 	if err != nil {
 		cleanup()
+		var pgErr interface{ SQLState() string }
+		if errors.As(err, &pgErr) && pgErr.SQLState() == "23505" {
+			http.Error(w, "This PDF has already been uploaded", http.StatusConflict)
+			return
+		}
 		log.Println(err)
 		http.Error(w, fmt.Sprintf("could not save PDF metadata: %v", err), http.StatusInternalServerError)
 		return
 	}
 
 	jobID := pdf.ID.String()
+	if h.ocrQueue == nil {
+		log.Printf("enqueue OCR skipped for PDF %s: OCR queue is not initialized", jobID)
+		http.Error(w, "OCR queue is not initialized", http.StatusServiceUnavailable)
+		return
+	}
 	if err := h.ocrQueue.EnqueueOCRJob(r.Context(), queue.OCRJob{
 		JobID:      jobID,
 		DocumentID: jobID,

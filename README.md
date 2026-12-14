@@ -72,6 +72,8 @@ Paste one value into `JWT_SECRET` and the other into `POSTGRES_PASSWORD` in `BAC
 | `GMAIL_REDIRECT_URL` | Optional | OAuth callback URL; use `http://localhost:8081/email/gmail/callback` with Docker Compose or `http://localhost:8080/email/gmail/callback` for a locally run API. Register the exact URL used by the API in Google Cloud. |
 | `GMAIL_FRONTEND_URL` | Optional | Where to return after Gmail authorization; defaults to `http://localhost:5173/`. |
 | `GMAIL_POLL_INTERVAL` | Optional | How often the API checks the connected Gmail inbox for new emails and PDF attachments, for example `30s` or `1m`. Defaults to `30s`; minimum `10s`; set `0` to disable automatic syncing. |
+| `GMAIL_OCR_FILTER_ENABLED` | Optional | When `true` (default), all emailed PDFs are stored in Documents, while automatic OCR queueing only runs on finance-related PDFs (invoice, PO, GRN, bank/payment slip keywords in filename, subject, or body). Set `false` to enqueue every emailed PDF. |
+| `GMAIL_SYNC_QUERY` | Optional | Optional Gmail search query applied when listing inbox messages (for example `label:Invoices`). Leave empty to sync all `INBOX` messages. |
 | `VITE_API_BASE_URL` | Optional | Frontend API base URL; defaults to `http://localhost:8081` for Docker Compose. Use `http://localhost:8080` for a locally run API. |
 | `OCR_DPI` | Optional | OCR render resolution; defaults to `200`. |
 | `MIN_TEXT_CHARS` | Optional | Minimum extracted PDF text characters before using the embedded text layer; defaults to `40`. |
@@ -95,7 +97,7 @@ The dashboard fetches the latest 10 inbox messages for administrator accounts; u
 
 ### Automatic email intake
 
-Once Gmail is connected, the API checks the inbox every `GMAIL_POLL_INTERVAL` (30 seconds by default) and stores new messages exactly like **Sync Inbox**: PDF attachments are saved to the inbound document store and the PDF list, and emails without a PDF are saved as text documents. The dashboard's **Gmail Extraction** card refreshes every few seconds, so an emailed invoice PDF appears without pressing any button, like Telegram intake. Already-ingested messages are skipped.
+Once Gmail is connected, the API checks the inbox every `GMAIL_POLL_INTERVAL` (30 seconds by default) and stores new messages exactly like **Sync Inbox**: PDF attachments are saved to the inbound document store and the PDF list, and emails without a PDF are saved as text documents. Finance-related PDF attachments (matched by invoice, purchase order, GRN, or payment/bank-transfer keywords in the filename, subject, or body when `GMAIL_OCR_FILTER_ENABLED=true`) are automatically enqueued onto the Redis `ocr:jobs` stream for PaddleOCR processing, while unrelated PDFs remain saved as `Uploaded` without triggering OCR. The dashboard's **Gmail Extraction** card refreshes every few seconds, so an emailed invoice PDF appears without pressing any button, like Telegram intake. Already-ingested messages are skipped.
 
 This polling needs no public URL or tunnel. The `POST /webhooks/gmail` Pub/Sub route remains available for a production deployment with a stable HTTPS domain. If the inbox is not connected yet, the API logs one `Gmail auto-sync skipped` warning and keeps retrying until Gmail is connected. Check activity with `docker compose logs -f api`.
 
