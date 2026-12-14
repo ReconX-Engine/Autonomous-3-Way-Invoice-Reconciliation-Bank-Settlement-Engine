@@ -130,6 +130,7 @@ func main() {
 		pdfService,
 		inboundService,
 	)
+	emailProcessor.SetOCRQueue(ocrQueue)
 
 	botToken := env.GetString("TELEGRAM_BOT_TOKEN", "")
 	tgHandler := &telegram.Handler{
