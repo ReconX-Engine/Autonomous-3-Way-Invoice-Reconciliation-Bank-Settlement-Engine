@@ -73,17 +73,22 @@ export async function fetchDocuments() {
     if (doc.sha256) seen.add(doc.sha256);
     seen.add(doc.original_name);
     const pdfDocument = doc.sha256 ? pdfDocumentsByHash.get(doc.sha256) : null;
-    result.push(
-      pdfDocument?.status
-        ? { ...doc, status: pdfDocument.status }
-        : doc,
-    );
+    result.push({
+      ...doc,
+      status: pdfDocument?.status || doc.status,
+      pdf_id: pdfDocument?.id || null,
+    });
   }
 
   for (const doc of emailDocs) {
     if (doc.sha256) seen.add(doc.sha256);
     seen.add(doc.original_name);
-    result.push(doc);
+    const pdfDocument = doc.sha256 ? pdfDocumentsByHash.get(doc.sha256) : null;
+    result.push({
+      ...doc,
+      status: pdfDocument?.status || doc.status,
+      pdf_id: pdfDocument?.id || null,
+    });
   }
 
   for (const doc of pdfDocs) {
@@ -100,6 +105,7 @@ export async function fetchDocuments() {
 
     result.push({
       ...doc,
+      pdf_id: doc.id,
       original_name: cleanName || doc.original_name,
       source: isTg ? 'Documents via Telegram' : (doc.source || 'Manual upload'),
     });
@@ -183,6 +189,14 @@ export async function syncEmailInbox() {
   } catch {
     return null;
   }
+}
+
+export async function fetchDocumentExtraction(pdfId) {
+  const response = await fetch(`${API_BASE_URL}/pdf/${encodeURIComponent(pdfId)}/extraction`, {
+    credentials: 'include',
+  });
+  await ensureOk(response, 'Loading document extraction');
+  return response.json();
 }
 
 export function displayDocumentStatus(status) {

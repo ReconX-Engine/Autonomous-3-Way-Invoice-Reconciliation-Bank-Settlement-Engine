@@ -3,6 +3,7 @@ package pdf
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	stdjson "encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -44,6 +45,65 @@ func (h *handler) ListPdf(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	json.Write(w, http.StatusOK, pdfs)
+}
+
+func (h *handler) GetPdfExtraction(w http.ResponseWriter, r *http.Request) {
+	doc, err := h.service.GetPdf(r.Context(), chi.URLParam(r, "id"))
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			http.Error(w, "Document not found", http.StatusNotFound)
+			return
+		}
+		if errors.Is(err, ErrInvalidDocumentID) {
+			http.Error(w, "Invalid document ID", http.StatusBadRequest)
+			return
+		}
+		log.Printf("load PDF extraction metadata: %v", err)
+		http.Error(w, "Could not load document extraction", http.StatusInternalServerError)
+		return
+	}
+
+	var parsedData map[string]any
+	var extraction any
+	var pages any
+	if len(doc.ExtractedData) > 0 {
+		if err := stdjson.Unmarshal(doc.ExtractedData, &parsedData); err == nil {
+			extraction = parsedData["extraction"]
+			pages = parsedData["pages"]
+		}
+	}
+
+	var docType *string
+	if doc.DocType.Valid {
+		docType = &doc.DocType.String
+	}
+	var extractedText *string
+	if doc.ExtractedText.Valid {
+		extractedText = &doc.ExtractedText.String
+	}
+	var errorMessage *string
+	if doc.ErrorMessage.Valid {
+		errorMessage = &doc.ErrorMessage.String
+	}
+	var processedAt any
+	if doc.ProcessedAt.Valid {
+		processedAt = doc.ProcessedAt.Time
+	}
+
+	json.Write(w, http.StatusOK, map[string]any{
+		"id":             doc.ID.String(),
+		"original_name":  doc.OriginalName,
+		"size_bytes":     doc.SizeBytes,
+		"status":         doc.Status,
+		"doc_type":       docType,
+		"uploaded_at":    doc.UploadedAt.Time,
+		"processed_at":   processedAt,
+		"error_message":  errorMessage,
+		"extracted_text": extractedText,
+		"extraction":     extraction,
+		"pages":          pages,
+		"extracted_data": parsedData,
+	})
 }
 
 func (h *handler) ViewPdf(w http.ResponseWriter, r *http.Request) {
