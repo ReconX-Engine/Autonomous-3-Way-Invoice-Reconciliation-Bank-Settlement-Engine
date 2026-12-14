@@ -276,6 +276,10 @@ func (h *Handler) handleMessage(ctx context.Context, msg *Message) error {
 		ocrQueued = true
 	}
 
+	if isPDF && h.PdfService == nil {
+		h.logger().Warn("Telegram PDF was queued without PDF database result linkage")
+	}
+
 	h.logger().Info("stored telegram document", "path", savedPath, "sender", sender)
 
 	if msg.From != nil {
