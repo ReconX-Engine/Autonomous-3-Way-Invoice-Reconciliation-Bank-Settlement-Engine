@@ -15,12 +15,16 @@ os.environ.setdefault("PADDLE_PDX_ENABLE_MKLDNN_BYDEFAULT", "False")
 import numpy as np
 import pdfplumber
 import pypdfium2 as pdfium
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from PIL import Image, UnidentifiedImageError
 from paddleocr import PaddleOCR
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
+
+from app.extraction.ocr_bridge import extract_from_ocr_result
+from app.extraction.pipeline import extract_document
+from app.schemas.extraction import ExtractFromBlocksRequest, ExtractionResponse
 
 DPI = int(os.getenv("OCR_DPI", "200"))
 MIN_TEXT_CHARS = int(os.getenv("MIN_TEXT_CHARS", "40"))
@@ -311,3 +315,23 @@ async def get_job(job_id: str, request: Request):
     if "error" in status:
         response["error"] = status["error"]
     return response
+
+
+@app.post("/extract", response_model=ExtractionResponse)
+async def extract_upload(file: UploadFile = File(...), force_ocr: bool = False):
+    data = await read_upload(file)
+    try:
+        ocr_result = await run_in_threadpool(process, data, force_ocr)
+    except ValueError as exc:
+        raise HTTPException(status_code=415, detail=str(exc)) from exc
+    return extract_from_ocr_result(ocr_result)
+
+
+@app.post("/extract/from-ocr", response_model=ExtractionResponse)
+def extract_from_ocr(payload: dict[str, Any] = Body(...)):
+    return extract_from_ocr_result(payload)
+
+
+@app.post("/extract/from-blocks", response_model=ExtractionResponse)
+def extract_from_blocks(payload: ExtractFromBlocksRequest):
+    return extract_document(payload.blocks)

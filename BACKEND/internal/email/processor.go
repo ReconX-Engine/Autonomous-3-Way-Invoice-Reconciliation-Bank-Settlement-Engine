@@ -12,9 +12,14 @@ import (
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/gmail"
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/inbound"
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/pdf"
+	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/queue"
 	"github.com/jackc/pgx/v5/pgtype"
 	gmailapi "google.golang.org/api/gmail/v1"
 )
+
+type OCRJobEnqueuer interface {
+	EnqueueOCRJob(ctx context.Context, job queue.OCRJob) error
+}
 
 type Processor struct {
 	mu             sync.Mutex
@@ -23,6 +28,7 @@ type Processor struct {
 	gmailClient    *gmail.Client
 	pdfService     pdf.Service
 	inboundService inbound.Service
+	ocrQueue       OCRJobEnqueuer
 }
 
 func NewProcessor(
@@ -37,6 +43,10 @@ func NewProcessor(
 		pdfService:     pdfService,
 		inboundService: inboundService,
 	}
+}
+
+func (p *Processor) SetOCRQueue(ocrQueue OCRJobEnqueuer) {
+	p.ocrQueue = ocrQueue
 }
 
 func (p *Processor) ensureClient(ctx context.Context) (*gmail.Client, error) {
@@ -276,31 +286,65 @@ func (p *Processor) storePDFAttachments(
 			return saved, fmt.Errorf("PDF attachment %q is empty", attachment.Filename)
 		}
 
-		_, err = p.inboundService.CreateDocument(
-			ctx,
-			inbound.CreateInboundDocumentPayload{
-				Source:            "email",
-				ExternalMessageID: messageID,
-				Sender:            sender,
-				MediaID:           attachment.AttachmentID,
-				MimeType:          attachment.MimeType,
-				OriginalFilename:  attachment.Filename,
-				Status:            "RECEIVED",
-			},
-			data,
-		)
-		if err != nil {
-			return saved, fmt.Errorf("store inbound document %q: %w", attachment.Filename, err)
-		}
-
-		if _, err := p.pdfService.CreatePdfFromBytes(ctx, attachment.Filename, data); err != nil {
-			return saved, fmt.Errorf("store PDF attachment %q: %w", attachment.Filename, err)
+		if err := p.persistAndQueuePDFAttachment(ctx, messageID, sender, attachment, data); err != nil {
+			return saved, err
 		}
 
 		saved = true
 	}
 
 	return saved, nil
+}
+
+func (p *Processor) persistAndQueuePDFAttachment(
+	ctx context.Context,
+	messageID string,
+	sender string,
+	attachment gmail.AttachmentInfo,
+	data []byte,
+) error {
+	_, err := p.inboundService.CreateDocument(
+		ctx,
+		inbound.CreateInboundDocumentPayload{
+			Source:            "email",
+			ExternalMessageID: messageID,
+			Sender:            sender,
+			MediaID:           attachment.AttachmentID,
+			MimeType:          attachment.MimeType,
+			OriginalFilename:  attachment.Filename,
+			Status:            "RECEIVED",
+		},
+		data,
+	)
+	if err != nil {
+		return fmt.Errorf("store inbound document %q: %w", attachment.Filename, err)
+	}
+
+	savedPdf, err := p.pdfService.CreatePdfFromBytes(ctx, attachment.Filename, data)
+	if err != nil {
+		return fmt.Errorf("store PDF attachment %q: %w", attachment.Filename, err)
+	}
+
+	if err := p.enqueuePdfOCR(ctx, savedPdf.ID, savedPdf.StoredPath); err != nil {
+		return fmt.Errorf("enqueue OCR for PDF attachment %q: %w", attachment.Filename, err)
+	}
+
+	return nil
+}
+
+func (p *Processor) enqueuePdfOCR(ctx context.Context, pdfID pgtype.UUID, storedPath string) error {
+	if p.ocrQueue == nil {
+		return nil
+	}
+	jobID := pdfID.String()
+	if !pdfID.Valid || jobID == "" || storedPath == "" {
+		return fmt.Errorf("OCR job requires saved PDF ID and stored path")
+	}
+	return p.ocrQueue.EnqueueOCRJob(ctx, queue.OCRJob{
+		JobID:      jobID,
+		DocumentID: jobID,
+		FilePath:   storedPath,
+	})
 }
 
 func (p *Processor) storeEmailBodyDocument(

@@ -14,8 +14,8 @@ import (
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/gmail"
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/inbound"
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/pdf"
-	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/telegram"
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/queue"
+	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/telegram"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 )
@@ -130,6 +130,7 @@ func main() {
 		pdfService,
 		inboundService,
 	)
+	emailProcessor.SetOCRQueue(ocrQueue)
 
 	botToken := env.GetString("TELEGRAM_BOT_TOKEN", "")
 	tgHandler := &telegram.Handler{
@@ -151,6 +152,7 @@ func main() {
 		inboundService:  inboundService,
 		emailProcessor:  emailProcessor,
 		telegramHandler: tgHandler,
+		ocrQueue:        ocrQueue,
 	}
 
 	// Automatically pull new Gmail attachments so emailed PDFs appear on the

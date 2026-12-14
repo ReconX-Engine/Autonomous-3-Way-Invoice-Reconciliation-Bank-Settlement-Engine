@@ -11,6 +11,7 @@ All protected requests use `Authorization: Bearer <token>`. Login tokens are val
 | GET | `/users` | Administrator | List users |
 | POST | `/users` | Administrator | Add a user |
 | PATCH | `/users/{id}/role` | Administrator | Change a user's role |
+| GET | `/admin/ocr/monitoring` | Administrator | Read Redis queue lag/pending jobs, worker heartbeats and resource use, recent OCR events, and active alerts |
 | GET | `/email/gmail/connect` | Administrator | Start OAuth authorization for the shared Gmail mailbox |
 | GET | `/email/gmail/callback` | Administrator | Complete authorization and register the mailbox |
 | GET | `/email/messages?limit=10` | Administrator | Fetch recent inbox message metadata from the registered Gmail mailbox (`limit` 1–50) |

@@ -8,6 +8,7 @@ This repository contains a Go API, PostgreSQL database, and React/Vite frontend 
 - Invoice document intake by manual PDF upload and Telegram bot; incoming Telegram files are stored and listed with document records.
 - Shared Gmail inbox connection through Google OAuth, with recent inbox message previews for administrators.
 - Authenticated reconciliation workspace with dashboard, document search and filters, review queue, match detail, ledger, user management, and profile pages.
+- Administrator OCR monitoring dashboard for queue lag, worker heartbeats, resource usage, live OCR events, and operational alerts.
 - Configurable credentialed CORS for local development and explicitly allowlisted hosted frontend origins.
 
 ## Prerequisites
@@ -168,9 +169,11 @@ docker compose logs -f ocr-worker
 
 The first startup downloads PaddleOCR models and can take several minutes. The OCR HTTP service listens locally at <http://localhost:8000>; check <http://localhost:8000/health> or open <http://localhost:8000/docs> for interactive API documentation. The port is bound to the local machine and is not exposed to the network.
 
-Worker logs include job lifecycle events and per-page `OCR_PAGE_STARTED` / `OCR_PAGE_COMPLETED` events as PaddleOCR yields page results.
+Worker logs include job lifecycle events and per-page `OCR_PAGE_STARTED` / `OCR_PAGE_COMPLETED` events as PaddleOCR yields page results. Worker heartbeats, active-job state, CPU/RAM/GPU samples, and the most recent 1,000 processing events are also published to Redis for the administrator monitoring dashboard.
 
-Each `POST /pdf/submit` upload is queued automatically. The response includes the OCR job ID in the `X-OCR-Job-ID` header; poll `GET http://localhost:8000/jobs/<job_id>` until its status is `done` or `failed`. The completed result is retained in Redis for seven days, and the PDF row in the database receives its status, extracted text, OCR result, or error.
+Administrators can open **OCR Monitoring** in the frontend sidebar. It refreshes every three seconds and reads `GET /admin/ocr/monitoring`, which requires the administrator role. Alerts appear in the dashboard when a job runs longer than 10 minutes, a worker heartbeat is older than 30 seconds, the total queue backlog reaches 20 jobs, or a worker/job failure is reported. The default CPU-based Compose profile reports GPU metrics as unavailable unless an NVIDIA runtime and `nvidia-smi` are available in the worker container. Alerts are dashboard-only.
+
+Each `POST /pdf/submit` upload is queued automatically. The response includes the OCR job ID in the `X-OCR-Job-ID` header; poll `GET http://localhost:8000/jobs/<job_id>` until its status is `done` or `failed`. The completed result is retained in Redis for seven days, and the PDF row in the database receives its status, extracted text, structured OCR result, or error.
 
 You can also submit a PDF or image directly to the OCR service from PowerShell:
 
@@ -248,6 +251,7 @@ Use the email and password entered above to sign in at <http://localhost:5173/lo
 | `GET` | `/email/gmail/connect` | Administrator | Start shared Gmail OAuth connection |
 | `GET` | `/email/gmail/callback` | Administrator | Complete OAuth, register the mailbox, and save its token |
 | `GET` | `/email/messages` | Administrator | Fetch recent messages from the registered Gmail inbox |
+| `GET` | `/admin/ocr/monitoring` | Administrator | Read live OCR queue, workers, resources, events, and alerts |
 | `POST` | `/webhooks/gmail` | Public webhook | Receive Gmail Pub/Sub notifications |
 | `POST` | `/email/sync` | Public | Scan Gmail inbox for new PDF attachments and email messages |
 | `GET` | `/email/feed` | Public | List recent email-extracted inbound documents |
@@ -480,7 +484,13 @@ To process jobs concurrently, scale the worker service; each replica loads its o
 docker compose --profile ocr up -d --scale ocr-worker=2 api ocr-service ocr-worker
 ```
 
-`POST /ocr` remains a synchronous OCR endpoint. Stop the optional OCR components with `docker compose --profile ocr stop ocr-service ocr-worker`.
+`POST /ocr` remains a synchronous OCR endpoint. For structured document classification (`PURCHASE_ORDER`, `GOODS_RECEIVED_NOTE`, `SUPPLIER_INVOICE`, `BANK_TRANSFER_SLIP`, `UNKNOWN`), header/line-item extraction, and page/bounding-box provenance (`docs/extract_contract_example.json`), use:
+
+- `POST /extract` — upload a PDF or image to run OCR and structured extraction in one call.
+- `POST /extract/from-ocr` — run structured extraction on a raw `/ocr` JSON payload.
+- `POST /extract/from-blocks` — run structured extraction directly on positioned `OCRBlock` JSON.
+
+When `ocr-worker` processes a queued PDF, it also runs this extraction pipeline automatically, saving `doc_type` and storing both raw OCR pages and `extraction` inside `pdfs.extracted_data`. Stop the optional OCR components with `docker compose --profile ocr stop ocr-service ocr-worker`.
 
 ### Automatic API rebuilds during development
 

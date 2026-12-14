@@ -1,0 +1,308 @@
+{
+  "blocks": [
+    {
+      "text": "TAX INVOICE",
+      "page": 1,
+      "bbox": [228.0, 44.0, 156.0, 24.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Supplier:",
+      "page": 1,
+      "bbox": [50.0, 84.0, 58.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Acme Hardware Ltd",
+      "page": 1,
+      "bbox": [120.0, 84.0, 130.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Address:",
+      "page": 1,
+      "bbox": [50.0, 104.0, 54.0, 14.0],
+      "confidence": 0.97,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "42 Industrial Park Rd, Austin, TX 78701",
+      "page": 1,
+      "bbox": [120.0, 104.0, 225.0, 14.0],
+      "confidence": 0.96,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Tax ID:",
+      "page": 1,
+      "bbox": [50.0, 124.0, 48.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "US-94-3829104",
+      "page": 1,
+      "bbox": [120.0, 124.0, 98.0, 14.0],
+      "confidence": 0.97,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Invoice No:",
+      "page": 1,
+      "bbox": [50.0, 156.0, 72.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "INV-9921",
+      "page": 1,
+      "bbox": [140.0, 156.0, 64.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "PO Reference:",
+      "page": 1,
+      "bbox": [50.0, 176.0, 86.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "PO-1001",
+      "page": 1,
+      "bbox": [140.0, 176.0, 62.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Issue Date:",
+      "page": 1,
+      "bbox": [50.0, 196.0, 68.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "2026-11-10",
+      "page": 1,
+      "bbox": [140.0, 196.0, 74.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Due Date:",
+      "page": 1,
+      "bbox": [50.0, 216.0, 62.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "2026-12-10",
+      "page": 1,
+      "bbox": [140.0, 216.0, 74.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Currency:",
+      "page": 1,
+      "bbox": [50.0, 236.0, 62.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "USD",
+      "page": 1,
+      "bbox": [140.0, 236.0, 34.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "SKU",
+      "page": 1,
+      "bbox": [50.0, 280.0, 40.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Description",
+      "page": 1,
+      "bbox": [115.0, 280.0, 90.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Unit",
+      "page": 1,
+      "bbox": [270.0, 280.0, 34.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Qty",
+      "page": 1,
+      "bbox": [340.0, 280.0, 30.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Unit Price",
+      "page": 1,
+      "bbox": [415.0, 280.0, 66.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Line Total",
+      "page": 1,
+      "bbox": [498.0, 280.0, 68.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "LAP-01",
+      "page": 1,
+      "bbox": [50.0, 308.0, 48.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Laptops",
+      "page": 1,
+      "bbox": [115.0, 308.0, 56.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "pcs",
+      "page": 1,
+      "bbox": [270.0, 308.0, 26.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "50",
+      "page": 1,
+      "bbox": [345.0, 308.0, 20.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$1,050.00",
+      "page": 1,
+      "bbox": [415.0, 308.0, 62.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$52,500.00",
+      "page": 1,
+      "bbox": [498.0, 308.0, 68.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Subtotal:",
+      "page": 1,
+      "bbox": [380.0, 370.0, 60.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$52,500.00",
+      "page": 1,
+      "bbox": [498.0, 370.0, 68.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Tax:",
+      "page": 1,
+      "bbox": [380.0, 392.0, 30.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$2,625.00",
+      "page": 1,
+      "bbox": [504.0, 392.0, 62.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Discount:",
+      "page": 1,
+      "bbox": [380.0, 414.0, 58.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$0.00",
+      "page": 1,
+      "bbox": [526.0, 414.0, 40.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Grand Total:",
+      "page": 1,
+      "bbox": [380.0, 438.0, 78.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$55,125.00",
+      "page": 1,
+      "bbox": [498.0, 438.0, 68.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Terms: Net 30 days. Amount due upon maturity.",
+      "page": 1,
+      "bbox": [50.0, 490.0, 260.0, 14.0],
+      "confidence": 0.96,
+      "page_width": 612.0,
+      "page_height": 792.0
+    }
+  ]
+}
