@@ -16,6 +16,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
 COPY ocr_worker.py .
+COPY app ./app
 
 RUN groupadd --gid 10001 app && \
     useradd --create-home --uid 100 --gid app app && \

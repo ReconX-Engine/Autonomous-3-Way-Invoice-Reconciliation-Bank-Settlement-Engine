@@ -1,0 +1,188 @@
+{
+  "blocks": [
+    {
+      "text": "GOODS RECEIVED NOTE",
+      "page": 1,
+      "bbox": [180.0, 44.0, 252.0, 24.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Supplier:",
+      "page": 1,
+      "bbox": [50.0, 84.0, 58.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Acme Hardware Ltd",
+      "page": 1,
+      "bbox": [120.0, 84.0, 130.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Address:",
+      "page": 1,
+      "bbox": [50.0, 104.0, 54.0, 14.0],
+      "confidence": 0.97,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "42 Industrial Park Rd, Austin, TX 78701",
+      "page": 1,
+      "bbox": [120.0, 104.0, 225.0, 14.0],
+      "confidence": 0.96,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "GRN Number:",
+      "page": 1,
+      "bbox": [50.0, 136.0, 84.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "GRN-502",
+      "page": 1,
+      "bbox": [150.0, 136.0, 64.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "PO Reference:",
+      "page": 1,
+      "bbox": [50.0, 156.0, 86.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "PO-1001",
+      "page": 1,
+      "bbox": [150.0, 156.0, 62.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Delivery Date:",
+      "page": 1,
+      "bbox": [50.0, 176.0, 82.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "2026-11-08",
+      "page": 1,
+      "bbox": [150.0, 176.0, 74.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Warehouse:",
+      "page": 1,
+      "bbox": [50.0, 196.0, 72.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Central Receiving Warehouse, Building B",
+      "page": 1,
+      "bbox": [150.0, 196.0, 224.0, 14.0],
+      "confidence": 0.96,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "SKU",
+      "page": 1,
+      "bbox": [50.0, 250.0, 40.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Description",
+      "page": 1,
+      "bbox": [130.0, 250.0, 90.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Unit",
+      "page": 1,
+      "bbox": [340.0, 250.0, 34.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Received Qty",
+      "page": 1,
+      "bbox": [430.0, 250.0, 84.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "LAP-01",
+      "page": 1,
+      "bbox": [50.0, 278.0, 48.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Laptops",
+      "page": 1,
+      "bbox": [130.0, 278.0, 56.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "pcs",
+      "page": 1,
+      "bbox": [340.0, 278.0, 26.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "50",
+      "page": 1,
+      "bbox": [460.0, 278.0, 20.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Notes: All 50 units inspected and received in good condition.",
+      "page": 1,
+      "bbox": [50.0, 340.0, 320.0, 14.0],
+      "confidence": 0.96,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Authorized Signature: Warehouse Supervisor",
+      "page": 1,
+      "bbox": [50.0, 368.0, 232.0, 14.0],
+      "confidence": 0.96,
+      "page_width": 612.0,
+      "page_height": 792.0
+    }
+  ]
+}

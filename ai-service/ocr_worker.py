@@ -16,6 +16,7 @@ import psutil
 import redis
 from psycopg.types.json import Jsonb
 
+from app.extraction.ocr_bridge import extract_from_ocr_result
 from main import initialize_ocr, process_document
 
 STREAM = "ocr:jobs"
@@ -217,12 +218,13 @@ def resolve_file_path(file_path):
     return resolved
 
 
-def update_document(job, status, result=None, error=None):
+def update_document(job, status, result=None, extraction=None, error=None):
     document_id = job.get("document_id")
     source = job.get("source", "")
     if not document_id and source != "telegram":
         return False
 
+    doc_type = None
     extracted_text = None
     extracted_data = None
     if result is not None:
@@ -231,7 +233,11 @@ def update_document(job, status, result=None, error=None):
             for page in result["pages"]
             for line in page["lines"]
         )
-        extracted_data = Jsonb(result)
+        payload = dict(result)
+        if extraction is not None:
+            doc_type = extraction.get("document_type")
+            payload["extraction"] = extraction
+        extracted_data = Jsonb(payload)
 
     with psycopg.connect(**DATABASE_SETTINGS) as connection:
         if document_id:
@@ -239,6 +245,7 @@ def update_document(job, status, result=None, error=None):
                 """
                 UPDATE pdfs
                 SET status = %s,
+                    doc_type = %s,
                     extracted_text = %s,
                     extracted_data = %s,
                     error_message = %s,
@@ -247,6 +254,7 @@ def update_document(job, status, result=None, error=None):
                 """,
                 (
                     status,
+                    doc_type,
                     extracted_text,
                     extracted_data,
                     error[:2000] if error else None,
@@ -304,7 +312,30 @@ def process_message(client, consumer, message_id, fields, telemetry):
         component="ocr-worker",
         event_callback=telemetry.publish_event,
     )
-    saved_to_database = update_document(job, "done", result=result)
+    extraction = extract_from_ocr_result(result).model_dump(mode="json")
+    logging.info(
+        "event=EXTRACTION_COMPLETED component=ocr-worker job_id=%s document_id=%s doc_type=%s line_items=%s needs_review=%s",
+        job_id,
+        document_id,
+        extraction.get("document_type"),
+        len(extraction.get("line_items", [])),
+        extraction.get("needs_review"),
+    )
+    telemetry.publish_event(
+        "EXTRACTION_COMPLETED",
+        job_id=job_id,
+        document_id=document_id,
+        doc_type=extraction.get("document_type"),
+        line_items=len(extraction.get("line_items", [])),
+        needs_review=extraction.get("needs_review"),
+    )
+    enriched_result = {**result, "extraction": extraction}
+    saved_to_database = update_document(
+        job,
+        "done",
+        result=result,
+        extraction=extraction,
+    )
     if saved_to_database:
         logging.info(
             "event=RESULT_SAVED component=ocr-worker job_id=%s document_id=%s store=postgresql",
@@ -324,7 +355,7 @@ def process_message(client, consumer, message_id, fields, telemetry):
         mapping={
             "status": "done",
             "attempts": attempts,
-            "result": json.dumps(result),
+            "result": json.dumps(enriched_result),
         },
     )
     pipeline.expire(job_key(job_id), JOB_TTL_SECONDS)
