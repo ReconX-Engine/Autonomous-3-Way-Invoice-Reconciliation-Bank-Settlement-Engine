@@ -3,18 +3,58 @@ package email
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"unicode"
 
+	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/env"
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/gmail"
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/inbound"
 	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/pdf"
+	"github.com/Rv2003/Autonomous-3-Way-Invoice-Reconciliation-Bank-Settlement-Engine/BACKEND/internal/queue"
 	"github.com/jackc/pgx/v5/pgtype"
 	gmailapi "google.golang.org/api/gmail/v1"
 )
+
+type OCRJobEnqueuer interface {
+	EnqueueOCRJob(ctx context.Context, job queue.OCRJob) error
+}
+
+var financeEmailOCRPatterns = []*regexp.Regexp{
+	regexp.MustCompile(`\binvoices?\b`),
+	regexp.MustCompile(`\binv\s*#?\s*\d+\b`),
+	regexp.MustCompile(`\btax\s+invoice\b`),
+	regexp.MustCompile(`\bproforma\b`),
+	regexp.MustCompile(`\bcredit\s+note\b`),
+	regexp.MustCompile(`\bdebit\s+note\b`),
+	regexp.MustCompile(`\bbilling\b`),
+	regexp.MustCompile(`\bstatement\s+of\s+account\b`),
+	regexp.MustCompile(`\baccounts?\s+payable\b`),
+	regexp.MustCompile(`\bamount\s+due\b`),
+	regexp.MustCompile(`\bpurchase\s+order\b`),
+	regexp.MustCompile(`\bp\s*o\s*#?\s*\d+\b`),
+	regexp.MustCompile(`\bpo\s*#?\s*\d+\b`),
+	regexp.MustCompile(`\bpo\s+(?:number|no|ref|reference)\b`),
+	regexp.MustCompile(`\bgrn\b`),
+	regexp.MustCompile(`\bgoods\s+received\b`),
+	regexp.MustCompile(`\bdelivery\s+note\b`),
+	regexp.MustCompile(`\bpacking\s+slip\b`),
+	regexp.MustCompile(`\bdispatch\s+note\b`),
+	regexp.MustCompile(`\bshipment\s+receipt\b`),
+	regexp.MustCompile(`\bbank\s+transfer\b`),
+	regexp.MustCompile(`\btransfer\s+slip\b`),
+	regexp.MustCompile(`\bbank\s+slip\b`),
+	regexp.MustCompile(`\bdeposit\s+slip\b`),
+	regexp.MustCompile(`\bpayment\s+(?:slip|receipt|advice|confirmation|voucher)\b`),
+	regexp.MustCompile(`\bremittance\b`),
+	regexp.MustCompile(`\bsettlement\b`),
+	regexp.MustCompile(`\bwire\s+transfer\b`),
+	regexp.MustCompile(`\bswift\s+receipt\b`),
+}
 
 type Processor struct {
 	mu             sync.Mutex
@@ -23,6 +63,7 @@ type Processor struct {
 	gmailClient    *gmail.Client
 	pdfService     pdf.Service
 	inboundService inbound.Service
+	ocrQueue       OCRJobEnqueuer
 }
 
 func NewProcessor(
@@ -37,6 +78,10 @@ func NewProcessor(
 		pdfService:     pdfService,
 		inboundService: inboundService,
 	}
+}
+
+func (p *Processor) SetOCRQueue(ocrQueue OCRJobEnqueuer) {
+	p.ocrQueue = ocrQueue
 }
 
 func (p *Processor) ensureClient(ctx context.Context) (*gmail.Client, error) {
@@ -177,12 +222,15 @@ func (p *Processor) SyncRecent(
 		return 0, err
 	}
 
-	messages, err := client.Service().Users.Messages.
+	listCall := client.Service().Users.Messages.
 		List("me").
 		LabelIds("INBOX").
 		MaxResults(int64(maxMessages)).
-		Context(ctx).
-		Do()
+		Context(ctx)
+	if syncQuery := strings.TrimSpace(env.GetString("GMAIL_SYNC_QUERY", "")); syncQuery != "" {
+		listCall = listCall.Q(syncQuery)
+	}
+	messages, err := listCall.Do()
 	if err != nil {
 		return 0, fmt.Errorf("list gmail messages: %w", err)
 	}
@@ -243,7 +291,7 @@ func (p *Processor) processMessage(ctx context.Context, client *gmail.Client, me
 	}
 
 	if len(pdfAttachments) > 0 {
-		return p.storePDFAttachments(ctx, client, message.Id, sender, pdfAttachments)
+		return p.storePDFAttachments(ctx, client, message.Id, sender, subject, body, pdfAttachments)
 	}
 
 	return p.storeEmailBodyDocument(ctx, message.Id, sender, subject, body)
@@ -254,6 +302,8 @@ func (p *Processor) storePDFAttachments(
 	client *gmail.Client,
 	messageID string,
 	sender string,
+	subject string,
+	body string,
 	attachments []gmail.AttachmentInfo,
 ) (bool, error) {
 	saved := false
@@ -276,31 +326,113 @@ func (p *Processor) storePDFAttachments(
 			return saved, fmt.Errorf("PDF attachment %q is empty", attachment.Filename)
 		}
 
-		_, err = p.inboundService.CreateDocument(
-			ctx,
-			inbound.CreateInboundDocumentPayload{
-				Source:            "email",
-				ExternalMessageID: messageID,
-				Sender:            sender,
-				MediaID:           attachment.AttachmentID,
-				MimeType:          attachment.MimeType,
-				OriginalFilename:  attachment.Filename,
-				Status:            "RECEIVED",
-			},
-			data,
-		)
-		if err != nil {
-			return saved, fmt.Errorf("store inbound document %q: %w", attachment.Filename, err)
-		}
-
-		if _, err := p.pdfService.CreatePdfFromBytes(ctx, attachment.Filename, data); err != nil {
-			return saved, fmt.Errorf("store PDF attachment %q: %w", attachment.Filename, err)
+		if err := p.persistAndQueuePDFAttachment(ctx, messageID, sender, subject, body, attachment, data); err != nil {
+			return saved, err
 		}
 
 		saved = true
 	}
 
 	return saved, nil
+}
+
+func (p *Processor) persistAndQueuePDFAttachment(
+	ctx context.Context,
+	messageID string,
+	sender string,
+	subject string,
+	body string,
+	attachment gmail.AttachmentInfo,
+	data []byte,
+) error {
+	_, err := p.inboundService.CreateDocument(
+		ctx,
+		inbound.CreateInboundDocumentPayload{
+			Source:            "email",
+			ExternalMessageID: messageID,
+			Sender:            sender,
+			MediaID:           attachment.AttachmentID,
+			MimeType:          attachment.MimeType,
+			OriginalFilename:  attachment.Filename,
+			Status:            "RECEIVED",
+		},
+		data,
+	)
+	if err != nil {
+		return fmt.Errorf("store inbound document %q: %w", attachment.Filename, err)
+	}
+
+	savedPdf, err := p.pdfService.CreatePdfFromBytes(ctx, attachment.Filename, data)
+	if err != nil {
+		return fmt.Errorf("store PDF attachment %q: %w", attachment.Filename, err)
+	}
+
+	if isGmailOCRFilterEnabled() && !shouldEnqueueEmailPDFForOCR(attachment.Filename, subject, body) {
+		slog.Info(
+			"skipping OCR enqueue for unrelated email PDF",
+			"message_id", messageID,
+			"filename", attachment.Filename,
+			"subject", subject,
+		)
+		return nil
+	}
+
+	if err := p.enqueuePdfOCR(ctx, savedPdf.ID, savedPdf.StoredPath); err != nil {
+		return fmt.Errorf("enqueue OCR for PDF attachment %q: %w", attachment.Filename, err)
+	}
+
+	return nil
+}
+
+func (p *Processor) enqueuePdfOCR(ctx context.Context, pdfID pgtype.UUID, storedPath string) error {
+	if p.ocrQueue == nil {
+		return nil
+	}
+	jobID := pdfID.String()
+	if !pdfID.Valid || jobID == "" || storedPath == "" {
+		return fmt.Errorf("OCR job requires saved PDF ID and stored path")
+	}
+	return p.ocrQueue.EnqueueOCRJob(ctx, queue.OCRJob{
+		JobID:      jobID,
+		DocumentID: jobID,
+		FilePath:   storedPath,
+	})
+}
+
+func isGmailOCRFilterEnabled() bool {
+	raw := strings.ToLower(strings.TrimSpace(env.GetString("GMAIL_OCR_FILTER_ENABLED", "true")))
+	return raw != "false" && raw != "0" && raw != "no" && raw != "off"
+}
+
+func shouldEnqueueEmailPDFForOCR(filename, subject, body string) bool {
+	combined := normalizeEmailFilterText(filename + " " + subject + " " + body)
+	if combined == "" {
+		return false
+	}
+	for _, pattern := range financeEmailOCRPatterns {
+		if pattern.MatchString(combined) {
+			return true
+		}
+	}
+	return false
+}
+
+func normalizeEmailFilterText(input string) string {
+	var b strings.Builder
+	b.Grow(len(input))
+	prevSpace := true
+	for _, r := range strings.ToLower(input) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || r == '#' {
+			b.WriteRune(r)
+			prevSpace = false
+			continue
+		}
+		if !prevSpace {
+			b.WriteByte(' ')
+			prevSpace = true
+		}
+	}
+	return strings.TrimSpace(b.String())
 }
 
 func (p *Processor) storeEmailBodyDocument(

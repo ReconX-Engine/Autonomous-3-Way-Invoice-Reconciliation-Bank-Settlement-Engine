@@ -124,3 +124,23 @@ def test_review_flags_on_empty_blocks():
     assert body["document_type"] == DocumentType.UNKNOWN.value
     assert body["needs_review"] is True
     assert len(body["review_reasons"]) >= 1
+
+
+def test_extract_from_blocks_validates_totals_and_flags_mismatch():
+    valid_res = client.post("/extract/from-blocks", json=_load_fixture("sample_invoice_ocr.json"))
+    assert valid_res.status_code == 200
+    valid_body = valid_res.json()
+    assert valid_body["needs_review"] is False
+    assert valid_body["review_reasons"] == []
+
+    mismatch_fixture = _load_fixture("sample_invoice_ocr.json")
+    for block in mismatch_fixture["blocks"]:
+        if block.get("text") == "$55,125.00":
+            block["text"] = "$99,999.00"
+            break
+
+    bad_res = client.post("/extract/from-blocks", json=mismatch_fixture)
+    assert bad_res.status_code == 200
+    bad_body = bad_res.json()
+    assert bad_body["needs_review"] is True
+    assert any("Grand total" in reason for reason in bad_body["review_reasons"])

@@ -321,6 +321,14 @@ def process_message(client, consumer, message_id, fields, telemetry):
         len(extraction.get("line_items", [])),
         extraction.get("needs_review"),
     )
+    telemetry.publish_event(
+        "EXTRACTION_COMPLETED",
+        job_id=job_id,
+        document_id=document_id,
+        doc_type=extraction.get("document_type"),
+        line_items=len(extraction.get("line_items", [])),
+        needs_review=extraction.get("needs_review"),
+    )
     enriched_result = {**result, "extraction": extraction}
     saved_to_database = update_document(
         job,

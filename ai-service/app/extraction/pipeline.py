@@ -13,6 +13,7 @@ from app.schemas.extraction import (
     ExtractionResponse,
     OCRBlock,
 )
+from app.validation import apply_validation
 
 REVIEW_CONFIDENCE_THRESHOLD = 0.75
 
@@ -191,7 +192,7 @@ def extract_document(blocks: list[OCRBlock]) -> ExtractionResponse:
 
     needs_review = bool(review_reasons) or document_type == DocumentType.UNKNOWN
 
-    return ExtractionResponse(
+    response = ExtractionResponse(
         document_type=document_type,
         document_type_confidence=round(_clamp(float(document_type_confidence)), 4),
         headers=headers,
@@ -201,6 +202,8 @@ def extract_document(blocks: list[OCRBlock]) -> ExtractionResponse:
         review_reasons=review_reasons,
         raw_text=raw_text,
     )
+    validated_response, _ = apply_validation(response)
+    return validated_response
 
 
 __all__ = ["REVIEW_CONFIDENCE_THRESHOLD", "extract_document"]
