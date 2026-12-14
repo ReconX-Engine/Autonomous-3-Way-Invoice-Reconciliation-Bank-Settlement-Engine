@@ -191,13 +191,13 @@ To process jobs concurrently, scale the worker service; each replica loads its o
 docker compose --profile ocr up -d --scale ocr-worker=2 api ocr-service ocr-worker
 ```
 
-`POST /ocr` remains a synchronous OCR endpoint. For structured document classification (`PURCHASE_ORDER`, `GOODS_RECEIVED_NOTE`, `SUPPLIER_INVOICE`, `BANK_TRANSFER_SLIP`, `UNKNOWN`), header and line-item extraction, prompt templates (`ai-service/app/prompts`), rule-based validation (`ai-service/app/validation` and `BACKEND/internal/extractionval`), and provenance (`docs/extract_contract_example.json`), use:
+`POST /ocr` remains a synchronous OCR endpoint. For structured document classification (`PURCHASE_ORDER`, `GOODS_RECEIVED_NOTE`, `SUPPLIER_INVOICE`, `BANK_TRANSFER_SLIP`, `UNKNOWN`), header/line-item extraction, and page/bounding-box provenance (`docs/extract_contract_example.json`), use:
 
-- `POST /extract` — upload a PDF or image to run OCR, structured extraction, and rule-based validation
-- `POST /extract/from-ocr` — run structured extraction and validation on an existing OCR JSON payload
-- `POST /extract/from-blocks` — run structured extraction and validation on pre-normalized OCR text blocks
+- `POST /extract` — upload a PDF or image to run OCR and structured extraction in one call.
+- `POST /extract/from-ocr` — run structured extraction on a raw `/ocr` JSON payload.
+- `POST /extract/from-blocks` — run structured extraction directly on positioned `OCRBlock` JSON.
 
-The OCR worker also runs this extraction and validation pipeline automatically after PaddleOCR finishes, saving `doc_type` and the enriched `extraction` payload to PostgreSQL (`pdfs.extracted_data`) and Redis. Stop the optional OCR components with `docker compose --profile ocr stop ocr-service ocr-worker`.
+When `ocr-worker` processes a queued PDF, it also runs this extraction pipeline automatically, saving `doc_type` and storing both raw OCR pages and `extraction` inside `pdfs.extracted_data`. Stop the optional OCR components with `docker compose --profile ocr stop ocr-service ocr-worker`.
 
 ### Automatic API rebuilds during development
 

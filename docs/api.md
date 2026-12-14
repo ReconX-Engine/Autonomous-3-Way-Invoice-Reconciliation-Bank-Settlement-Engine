@@ -26,6 +26,7 @@ Create a user with `full_name`, `email`, `password`, `confirm_password`, and `ro
 |---|---|---|---|
 | GET | `/pdf` | Public | List uploaded documents |
 | GET | `/pdf/{id}/file` | Public | View an uploaded PDF inline |
+| GET | `/pdf/{id}/extraction` | Public | Return OCR processing status, document type, extracted text, structured Member 2 fields, line items, and page/bounding-box coordinates stored for a PDF |
 | POST | `/pdf/submit` | Public | Upload a PDF and enqueue OCR; the response includes the job ID in the `X-OCR-Job-ID` header |
 | DELETE | `/pdf/{id}` | Authenticated | Delete a document and its stored PDF file |
 | POST | `/webhooks/gmail` | Public | Google Cloud Pub/Sub push notification webhook for Gmail |

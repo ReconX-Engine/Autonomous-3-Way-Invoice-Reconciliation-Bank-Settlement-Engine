@@ -138,6 +138,7 @@ func (app *application) mount() http.Handler {
 	pdfHandler := pdf.NewHandler(app.pdfService, app.ocrQueue)
 	r.Get("/pdf", pdfHandler.ListPdf)
 	r.Get("/pdf/{id}/file", pdfHandler.ViewPdf)
+	r.Get("/pdf/{id}/extraction", pdfHandler.GetPdfExtraction)
 	r.Post("/pdf/submit", pdfHandler.CreatePdf)
 	r.Delete("/pdf/{id}", pdfHandler.DeletePdf)
 

@@ -4,11 +4,13 @@ import SearchIcon from '@mui/icons-material/Search';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import PageHeader from '../components/PageHeader';
 import DataTable from '../components/DataTable';
 import StatusChip from '../components/StatusChip';
 import SourceCell from '../components/SourceCell';
 import PdfUploadQueue from '../components/PdfUploadQueue';
+import ExtractionDetailDialog from '../components/ExtractionDetailDialog';
 import usePdfUploadQueue from '../hooks/usePdfUploadQueue';
 import { deleteDocument, displayDocumentStatus, fetchDocuments, getDocumentUrl } from '../api/documents';
 
@@ -36,6 +38,7 @@ export default function Documents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [documentToDelete, setDocumentToDelete] = useState(null);
+  const [selectedExtractionDoc, setSelectedExtractionDoc] = useState(null);
   const [deletingId, setDeletingId] = useState('');
   const [deleteError, setDeleteError] = useState('');
   const fileInput = useRef(null);
@@ -95,6 +98,8 @@ export default function Documents() {
   const rows = useMemo(
     () => documents.map((document) => ({
       id: document.id,
+      pdf_id: document.pdf_id || null,
+      raw_status: document.status || 'uploaded',
       name: document.original_name ? document.original_name.replace(/^\[telegram\]\s*/i, '') : '',
       source: (document.source === 'Documents via Telegram' || document.source === 'telegram' || document.source === 'Telegram' || document.original_name?.toLowerCase().includes('telegram')) ? 'Documents via Telegram' : (document.source || 'Manual upload'),
       type: document.mime_type?.startsWith('text/') ? 'Email message' : 'PDF document',
@@ -165,6 +170,21 @@ export default function Documents() {
             align: 'right',
             render: (r) => (
               <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                {r.pdf_id && (
+                  <Tooltip title="Inspect AI Extraction & OCR Progress">
+                    <IconButton
+                      aria-label={`Inspect extraction for ${r.name}`}
+                      color="primary"
+                      size="small"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setSelectedExtractionDoc(r);
+                      }}
+                    >
+                      <AutoAwesomeOutlinedIcon />
+                    </IconButton>
+                  </Tooltip>
+                )}
                 <Tooltip title="View document">
                   <IconButton
                     aria-label={`View ${r.name}`}
@@ -226,6 +246,10 @@ export default function Documents() {
       )}
       <TablePagination component="div" count={rows.length} page={page} rowsPerPage={rpp}
         onPageChange={(_, p) => setPage(p)} onRowsPerPageChange={(e) => { setRpp(+e.target.value); setPage(0); }} />
+      <ExtractionDetailDialog
+        documentRow={selectedExtractionDoc}
+        onClose={() => setSelectedExtractionDoc(null)}
+      />
       <Dialog
         open={Boolean(documentToDelete)}
         onClose={() => !deletingId && setDocumentToDelete(null)}
