@@ -41,20 +41,22 @@ export default function Documents() {
   const fileInput = useRef(null);
   const uploadQueue = usePdfUploadQueue();
 
-  const loadDocuments = useCallback(async () => {
-    setLoading(true);
+  const loadDocuments = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       setDocuments(await fetchDocuments());
     } catch (err) {
       setError(err.message || 'Could not load documents from the backend.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     loadDocuments();
+    const timer = setInterval(() => loadDocuments(true), 4000);
+    return () => clearInterval(timer);
   }, [loadDocuments]);
 
   const handleFileChange = (event) => {

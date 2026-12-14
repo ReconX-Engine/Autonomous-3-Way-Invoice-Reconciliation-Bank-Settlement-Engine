@@ -136,15 +136,18 @@ export default function Dashboard() {
         const timeStr = date && !isNaN(date.getTime())
           ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           : 'Just now';
+        const document = item.sha256
+          ? documents.find((candidate) => candidate.sha256 === item.sha256)
+          : null;
         return {
           name: item.original_filename || `Document_${item.id}.pdf`,
           meta: `${item.sender || 'Telegram User'} · ${timeStr}`,
-          status: displayDocumentStatus(item.status),
+          status: displayDocumentStatus(document?.status || item.status),
         };
       });
     }
     return [];
-  }, [tgFeed]);
+  }, [tgFeed, documents]);
 
   const displayEmailItems = useMemo(() => {
     if (emailFeed && emailFeed.length > 0) {
