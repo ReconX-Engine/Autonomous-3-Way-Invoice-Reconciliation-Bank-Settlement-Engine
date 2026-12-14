@@ -29,7 +29,7 @@ type application struct {
 	inboundService  inbound.Service
 	emailProcessor  *email.Processor
 	telegramHandler *telegram.Handler
-	ocrQueue        *queue.Queue
+	ocrQueue       *queue.Queue
 }
 
 type config struct {
@@ -103,7 +103,6 @@ func (app *application) mount() http.Handler {
 		r.Get("/users", app.listUsers)
 		r.Post("/users", app.createUser)
 		r.Patch("/users/{id}/role", app.updateUserRole)
-		r.Get("/admin/ocr/monitoring", app.getOCRMonitoring)
 
 		r.Post("/email/mailboxes", emailHandler.CreateMailbox)
 		r.Get("/email/gmail/connect", emailHandler.StartGmailOAuth)

@@ -6,7 +6,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import Sidebar from './Sidebar';
 import { useAuth } from '../auth/AuthContext';
 
-const titles = { '/': 'Dashboard', '/documents': 'Documents', '/review': 'Review Queue', '/ledger': 'Ledger', '/users': 'Users', '/ocr-monitoring': 'OCR Monitoring' };
+const titles = { '/': 'Dashboard', '/documents': 'Documents', '/review': 'Review Queue', '/ledger': 'Ledger', '/users': 'Users' };
 
 export default function AppLayout() {
   const { user, logout, updateUser } = useAuth();

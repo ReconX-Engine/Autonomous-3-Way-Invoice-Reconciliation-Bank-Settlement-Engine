@@ -7,7 +7,6 @@ import MenuBookIcon from '@mui/icons-material/MenuBook';
 import PersonIcon from '@mui/icons-material/Person';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import LogoutIcon from '@mui/icons-material/Logout';
-import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
 import { useAuth } from '../auth/AuthContext';
 
 export const DRAWER_WIDTH = 248;
@@ -42,12 +41,7 @@ export default function Sidebar({ variant = 'permanent', open = true, onClose, o
   const { user } = useAuth();
   const navigationItems = [
     ...items,
-    ...(user?.role === 'administrator'
-      ? [
-        { to: '/users', label: 'Users', icon: <PersonIcon /> },
-        { to: '/ocr-monitoring', label: 'OCR Monitoring', icon: <MonitorHeartIcon /> },
-      ]
-      : []),
+    ...(user?.role === 'administrator' ? [{ to: '/users', label: 'Users', icon: <PersonIcon /> }] : []),
     { to: '/profile', label: 'Profile', icon: <AccountCircleIcon /> },
   ];
 

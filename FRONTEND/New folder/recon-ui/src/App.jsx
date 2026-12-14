@@ -9,7 +9,6 @@ import MatchDetail from './pages/MatchDetail';
 import Ledger from './pages/Ledger';
 import Users from './pages/Users';
 import Profile from './pages/Profile';
-import OCRMonitoring from './pages/OCRMonitoring';
 import Login from './pages/Login';
 
 function RequireAuth() {
@@ -31,11 +30,6 @@ function RequireAuth() {
   return <Outlet />;
 }
 
-function RequireAdmin() {
-  const { user } = useAuth();
-  return user?.role === 'administrator' ? <Outlet /> : <Navigate to="/" replace />;
-}
-
 export default function App() {
   return (
     <Routes>
@@ -49,9 +43,6 @@ export default function App() {
           <Route path="ledger" element={<Ledger />} />
           <Route path="users" element={<Users />} />
           <Route path="profile" element={<Profile />} />
-          <Route element={<RequireAdmin />}>
-            <Route path="ocr-monitoring" element={<OCRMonitoring />} />
-          </Route>
         </Route>
       </Route>
     </Routes>

@@ -15,12 +15,16 @@ os.environ.setdefault("PADDLE_PDX_ENABLE_MKLDNN_BYDEFAULT", "False")
 import numpy as np
 import pdfplumber
 import pypdfium2 as pdfium
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from PIL import Image, UnidentifiedImageError
 from paddleocr import PaddleOCR
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
+
+from app.extraction.ocr_bridge import extract_from_ocr_result
+from app.extraction.pipeline import extract_document
+from app.schemas.extraction import ExtractFromBlocksRequest, ExtractionResponse
 
 DPI = int(os.getenv("OCR_DPI", "200"))
 MIN_TEXT_CHARS = int(os.getenv("MIN_TEXT_CHARS", "40"))
@@ -61,79 +65,39 @@ def initialize_ocr():
     return state["ocr"]
 
 
-def emit_progress_event(event_callback, event, component, job_id, document_id, **details):
-    logging.info(
-        "event=%s component=%s job_id=%s document_id=%s details=%s",
-        event,
-        component,
-        job_id,
-        document_id,
-        details,
-    )
-    if event_callback is not None:
-        event_callback(
-            event,
-            component=component,
-            job_id=job_id,
-            document_id=document_id,
-            **details,
-        )
-
-
 def process_document(
     file_path,
     force_ocr=False,
     job_id="-",
     document_id="-",
     component="ocr-service",
-    event_callback=None,
 ):
     initialize_ocr()
     started_at = time.perf_counter()
     path = Path(file_path)
-    emit_progress_event(
-        event_callback,
-        "DOCUMENT_LOADING",
+    logging.info(
+        "event=DOCUMENT_LOADING component=%s job_id=%s document_id=%s file_path=%s",
         component,
         job_id,
         document_id,
+        path,
     )
-    try:
-        data = path.read_bytes()
-        emit_progress_event(
-            event_callback,
-            "OCR_STARTED",
-            component,
-            job_id,
-            document_id,
-            bytes=len(data),
-        )
-        result = process(
-            data,
-            force_ocr,
-            job_id,
-            document_id,
-            component,
-            event_callback,
-        )
-    except Exception as exc:
-        emit_progress_event(
-            event_callback,
-            "OCR_FAILED",
-            component,
-            job_id,
-            document_id,
-            error_type=type(exc).__name__,
-        )
-        raise
-    emit_progress_event(
-        event_callback,
-        "OCR_COMPLETED",
+    data = path.read_bytes()
+    logging.info(
+        "event=OCR_STARTED component=%s job_id=%s document_id=%s bytes=%s",
         component,
         job_id,
         document_id,
-        pages=len(result["pages"]),
-        seconds=round(time.perf_counter() - started_at, 3),
+        len(data),
+    )
+    result = process(data, force_ocr, job_id, document_id, component)
+    logging.info(
+        "event=OCR_COMPLETED component=%s job_id=%s document_id=%s pages=%s seconds=%.3f",
+        component,
+        job_id,
+        document_id,
+        len(result["pages"]),
+        time.perf_counter() - started_at,
     )
     return result
 
@@ -164,16 +128,14 @@ def run_ocr(
     job_id: str,
     document_id: str,
     component: str,
-    event_callback=None,
 ):
     image_array = np.asarray(image.convert("RGB"))[:, :, ::-1]
-    emit_progress_event(
-        event_callback,
-        "OCR_PAGE_STARTED",
+    logging.info(
+        "event=OCR_PAGE_STARTED component=%s job_id=%s document_id=%s page=%s",
         component,
         job_id,
         document_id,
-        page=page_number,
+        page_number,
     )
     with ocr_lock:
         results = state["ocr"].predict_iter(image_array)
@@ -190,14 +152,13 @@ def run_ocr(
             result["rec_texts"], result["rec_scores"], result["rec_polys"]
         )
     ]
-    emit_progress_event(
-        event_callback,
-        "OCR_PAGE_COMPLETED",
+    logging.info(
+        "event=OCR_PAGE_COMPLETED component=%s job_id=%s document_id=%s page=%s lines=%s",
         component,
         job_id,
         document_id,
-        page=page_number,
-        lines=len(lines),
+        page_number,
+        len(lines),
     )
     return {
         "page": page_number,
@@ -214,7 +175,6 @@ def process(
     job_id: str = "-",
     document_id: str = "-",
     component: str = "ocr-service",
-    event_callback=None,
 ):
     started_at = time.perf_counter()
     pages = []
@@ -234,14 +194,13 @@ def process(
                                 "lines": lines,
                             }
                         )
-                        emit_progress_event(
-                            event_callback,
-                            "PAGE_TEXT_EXTRACTED",
+                        logging.info(
+                            "event=PAGE_TEXT_EXTRACTED component=%s job_id=%s document_id=%s page=%s lines=%s",
                             component,
                             job_id,
                             document_id,
-                            page=index + 1,
-                            lines=len(lines),
+                            index + 1,
+                            len(lines),
                         )
                     else:
                         image = rendered[index].render(scale=SCALE).to_pil()
@@ -253,7 +212,6 @@ def process(
                                     job_id,
                                     document_id,
                                     component,
-                                    event_callback,
                                 )
                             )
                         finally:
@@ -263,16 +221,7 @@ def process(
     else:
         try:
             with Image.open(io.BytesIO(data)) as image:
-                pages.append(
-                    run_ocr(
-                        image,
-                        1,
-                        job_id,
-                        document_id,
-                        component,
-                        event_callback,
-                    )
-                )
+                pages.append(run_ocr(image, 1, job_id, document_id, component))
         except (UnidentifiedImageError, OSError) as exc:
             raise ValueError("Unsupported file: expected a PDF or an image") from exc
     return {"pages": pages, "seconds": round(time.perf_counter() - started_at, 3)}
@@ -366,3 +315,23 @@ async def get_job(job_id: str, request: Request):
     if "error" in status:
         response["error"] = status["error"]
     return response
+
+
+@app.post("/extract", response_model=ExtractionResponse)
+async def extract_upload(file: UploadFile = File(...), force_ocr: bool = False):
+    data = await read_upload(file)
+    try:
+        ocr_result = await run_in_threadpool(process, data, force_ocr)
+    except ValueError as exc:
+        raise HTTPException(status_code=415, detail=str(exc)) from exc
+    return extract_from_ocr_result(ocr_result)
+
+
+@app.post("/extract/from-ocr", response_model=ExtractionResponse)
+def extract_from_ocr(payload: dict[str, Any] = Body(...)):
+    return extract_from_ocr_result(payload)
+
+
+@app.post("/extract/from-blocks", response_model=ExtractionResponse)
+def extract_from_blocks(payload: ExtractFromBlocksRequest):
+    return extract_document(payload.blocks)
