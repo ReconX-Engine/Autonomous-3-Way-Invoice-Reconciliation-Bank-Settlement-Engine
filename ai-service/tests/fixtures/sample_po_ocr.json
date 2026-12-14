@@ -1,0 +1,292 @@
+{
+  "blocks": [
+    {
+      "text": "PURCHASE ORDER",
+      "page": 1,
+      "bbox": [200.0, 44.0, 212.0, 24.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Supplier:",
+      "page": 1,
+      "bbox": [50.0, 84.0, 58.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Acme Hardware Ltd",
+      "page": 1,
+      "bbox": [120.0, 84.0, 130.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Address:",
+      "page": 1,
+      "bbox": [50.0, 104.0, 54.0, 14.0],
+      "confidence": 0.97,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "42 Industrial Park Rd, Austin, TX 78701",
+      "page": 1,
+      "bbox": [120.0, 104.0, 225.0, 14.0],
+      "confidence": 0.96,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Tax ID:",
+      "page": 1,
+      "bbox": [50.0, 124.0, 48.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "US-94-3829104",
+      "page": 1,
+      "bbox": [120.0, 124.0, 98.0, 14.0],
+      "confidence": 0.97,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "PO Number:",
+      "page": 1,
+      "bbox": [50.0, 156.0, 74.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "PO-1001",
+      "page": 1,
+      "bbox": [140.0, 156.0, 62.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Order Date:",
+      "page": 1,
+      "bbox": [50.0, 176.0, 72.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "2026-11-01",
+      "page": 1,
+      "bbox": [140.0, 176.0, 74.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Delivery Date:",
+      "page": 1,
+      "bbox": [50.0, 196.0, 82.0, 14.0],
+      "confidence": 0.97,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "2026-11-08",
+      "page": 1,
+      "bbox": [140.0, 196.0, 74.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Ship To:",
+      "page": 1,
+      "bbox": [50.0, 216.0, 52.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Central Receiving Warehouse, Building B",
+      "page": 1,
+      "bbox": [140.0, 216.0, 224.0, 14.0],
+      "confidence": 0.96,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Currency:",
+      "page": 1,
+      "bbox": [50.0, 236.0, 62.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "USD",
+      "page": 1,
+      "bbox": [140.0, 236.0, 34.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "SKU",
+      "page": 1,
+      "bbox": [50.0, 280.0, 40.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Description",
+      "page": 1,
+      "bbox": [115.0, 280.0, 90.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Unit",
+      "page": 1,
+      "bbox": [270.0, 280.0, 34.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Ordered Qty",
+      "page": 1,
+      "bbox": [325.0, 280.0, 74.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Unit Price",
+      "page": 1,
+      "bbox": [415.0, 280.0, 66.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Line Total",
+      "page": 1,
+      "bbox": [498.0, 280.0, 68.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "LAP-01",
+      "page": 1,
+      "bbox": [50.0, 308.0, 48.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Laptops",
+      "page": 1,
+      "bbox": [115.0, 308.0, 56.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "pcs",
+      "page": 1,
+      "bbox": [270.0, 308.0, 26.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "50",
+      "page": 1,
+      "bbox": [348.0, 308.0, 20.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$1,000.00",
+      "page": 1,
+      "bbox": [415.0, 308.0, 62.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$50,000.00",
+      "page": 1,
+      "bbox": [498.0, 308.0, 68.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Subtotal:",
+      "page": 1,
+      "bbox": [380.0, 370.0, 60.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$50,000.00",
+      "page": 1,
+      "bbox": [498.0, 370.0, 68.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Tax:",
+      "page": 1,
+      "bbox": [380.0, 392.0, 30.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$0.00",
+      "page": 1,
+      "bbox": [526.0, 392.0, 40.0, 14.0],
+      "confidence": 0.98,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Grand Total:",
+      "page": 1,
+      "bbox": [380.0, 416.0, 78.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "$50,000.00",
+      "page": 1,
+      "bbox": [498.0, 416.0, 68.0, 14.0],
+      "confidence": 0.99,
+      "page_width": 612.0,
+      "page_height": 792.0
+    },
+    {
+      "text": "Authorized Signature: Procurement Department",
+      "page": 1,
+      "bbox": [50.0, 470.0, 240.0, 14.0],
+      "confidence": 0.96,
+      "page_width": 612.0,
+      "page_height": 792.0
+    }
+  ]
+}

@@ -189,7 +189,13 @@ To process jobs concurrently, scale the worker service; each replica loads its o
 docker compose --profile ocr up -d --scale ocr-worker=2 api ocr-service ocr-worker
 ```
 
-`POST /ocr` remains a synchronous OCR endpoint. Stop the optional OCR components with `docker compose --profile ocr stop ocr-service ocr-worker`.
+`POST /ocr` remains a synchronous OCR endpoint. For structured document classification (`PURCHASE_ORDER`, `GOODS_RECEIVED_NOTE`, `SUPPLIER_INVOICE`, `BANK_TRANSFER_SLIP`, `UNKNOWN`), header and line-item extraction, prompt templates (`ai-service/app/prompts`), rule-based validation (`ai-service/app/validation` and `BACKEND/internal/extractionval`), and provenance (`docs/extract_contract_example.json`), use:
+
+- `POST /extract` — upload a PDF or image to run OCR, structured extraction, and rule-based validation
+- `POST /extract/from-ocr` — run structured extraction and validation on an existing OCR JSON payload
+- `POST /extract/from-blocks` — run structured extraction and validation on pre-normalized OCR text blocks
+
+The OCR worker also runs this extraction and validation pipeline automatically after PaddleOCR finishes, saving `doc_type` and the enriched `extraction` payload to PostgreSQL (`pdfs.extracted_data`) and Redis. Stop the optional OCR components with `docker compose --profile ocr stop ocr-service ocr-worker`.
 
 ### Automatic API rebuilds during development
 
