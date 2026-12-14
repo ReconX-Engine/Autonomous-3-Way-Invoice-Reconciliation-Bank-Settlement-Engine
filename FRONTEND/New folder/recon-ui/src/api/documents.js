@@ -83,7 +83,12 @@ export async function fetchDocuments() {
   for (const doc of emailDocs) {
     if (doc.sha256) seen.add(doc.sha256);
     seen.add(doc.original_name);
-    result.push(doc);
+    const pdfDocument = doc.sha256 ? pdfDocumentsByHash.get(doc.sha256) : null;
+    result.push(
+      pdfDocument?.status
+        ? { ...doc, status: pdfDocument.status }
+        : doc,
+    );
   }
 
   for (const doc of pdfDocs) {
