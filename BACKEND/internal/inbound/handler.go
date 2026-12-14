@@ -114,7 +114,11 @@ func (h *Handler) DeleteDocument(w http.ResponseWriter, r *http.Request) {
 
 	if row.StoragePath != "" {
 		cleanPath := filepath.Clean(filepath.FromSlash(row.StoragePath))
-		_ = os.Remove(cleanPath)
+		if err := os.Remove(cleanPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+			log.Printf("remove inbound document file %q: %v", cleanPath, err)
+			http.Error(w, "could not delete document file", http.StatusInternalServerError)
+			return
+		}
 	}
 
 	w.WriteHeader(http.StatusNoContent)

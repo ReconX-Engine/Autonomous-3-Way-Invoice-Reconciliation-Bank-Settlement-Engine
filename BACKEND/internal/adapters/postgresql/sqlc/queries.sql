@@ -1,5 +1,5 @@
 -- name: ListPdf :many
-SELECT id, original_name, size_bytes, status, uploaded_at
+SELECT id, original_name, size_bytes, sha256, status, uploaded_at
 FROM pdfs
 ORDER BY uploaded_at DESC;
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -192,9 +193,12 @@ func (s *svc) DeleteDocument(
 	// Delete matching entry from pdfs table by SHA256 if present
 	if row.Sha256 != "" {
 		paths, err := s.repo.DeletePdfBySha256(ctx, row.Sha256)
-		if err == nil {
-			for _, p := range paths {
-				_ = os.Remove(p)
+		if err != nil {
+			return row, fmt.Errorf("delete linked PDF records: %w", err)
+		}
+		for _, p := range paths {
+			if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
+				return row, fmt.Errorf("remove linked PDF file %q: %w", p, err)
 			}
 		}
 	}
