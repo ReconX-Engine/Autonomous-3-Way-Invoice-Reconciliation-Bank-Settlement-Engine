@@ -320,7 +320,17 @@ func (h *Handler) GetFeed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	docs, err := h.Store.ListRecent(r.Context(), "telegram", 10)
+	limit := 10
+	if rawLimit := strings.TrimSpace(r.URL.Query().Get("limit")); rawLimit != "" {
+		if parsed, err := strconv.Atoi(rawLimit); err == nil && parsed > 0 {
+			if parsed > 500 {
+				parsed = 500
+			}
+			limit = parsed
+		}
+	}
+
+	docs, err := h.Store.ListRecent(r.Context(), "telegram", limit)
 	if err != nil {
 		h.logger().Error("failed to list recent telegram documents", "err", err)
 		http.Error(w, "could not load telegram documents", http.StatusInternalServerError)

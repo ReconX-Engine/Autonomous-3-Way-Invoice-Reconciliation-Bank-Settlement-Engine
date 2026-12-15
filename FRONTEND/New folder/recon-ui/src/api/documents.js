@@ -10,8 +10,8 @@ async function ensureOk(response, action) {
 export async function fetchDocuments() {
   const [pdfRes, tgRes, emailRes] = await Promise.allSettled([
     fetch(`${API_BASE_URL}/pdf`),
-    fetch(`${API_BASE_URL}/telegram/feed`),
-    fetch(`${API_BASE_URL}/email/feed`),
+    fetch(`${API_BASE_URL}/telegram/feed?limit=500`),
+    fetch(`${API_BASE_URL}/email/feed?limit=500`),
   ]);
 
   let pdfDocs = [];
