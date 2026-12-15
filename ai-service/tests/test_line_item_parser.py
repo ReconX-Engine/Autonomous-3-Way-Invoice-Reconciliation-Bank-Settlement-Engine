@@ -362,3 +362,29 @@ def test_split_word_headers_and_multipage_table() -> None:
     assert items[1].unit_price is not None and items[1].unit_price.value == 500.0
     assert items[1].line_total is not None and items[1].line_total.value == 10000.0
     _assert_item_sources(items[1], expected_page=2)
+
+
+def test_inline_subtotal_with_amount_in_words_stops_table() -> None:
+    blocks = [
+        _block("Description", 48.0, 160.0, 120.0),
+        _block("Qty", 355.0, 160.0, 30.0),
+        _block("Unit Price", 410.0, 160.0, 65.0),
+        _block("Line Total", 495.0, 160.0, 70.0),
+        _block("CAB-06 Cat6 Ethernet Cable 305m roll", 48.0, 190.0, 220.0),
+        _block("10", 358.0, 190.0, 20.0),
+        _block("120", 412.0, 190.0, 35.0),
+        _block("1200", 495.0, 190.0, 40.0),
+        _block("SWT-24 24-Port Gigabit Switch pcs", 48.0, 215.0, 210.0),
+        _block("4", 358.0, 215.0, 20.0),
+        _block("250", 412.0, 215.0, 35.0),
+        _block("1000", 495.0, 215.0, 40.0),
+        _block("TWO THOUSAND THREE HUNDRED TWENTY FIVE USD", 48.0, 240.0, 260.0),
+        _block("SUBTOTAL $2,200.00 ONLY", 350.0, 240.0, 180.0),
+    ]
+
+    items = extract_line_items(blocks, DocumentType.SUPPLIER_INVOICE)
+
+    assert len(items) == 2
+    assert items[1].description is not None
+    assert items[1].description.value == "SWT-24 24-Port Gigabit Switch pcs"
+    _assert_item_sources(items[1], expected_page=1)
