@@ -18,6 +18,7 @@ from psycopg.types.json import Jsonb
 
 from app.extraction.ocr_bridge import extract_from_ocr_result
 from main import initialize_ocr, process_document
+from ocr_retention import cleanup_expired_data, mark_document_failed
 
 STREAM = "ocr:jobs"
 GROUP = "ocr-workers"
@@ -33,6 +34,8 @@ HEARTBEAT_INTERVAL_SECONDS = 5
 WORKER_TTL_SECONDS = 90
 WORKER_REGISTRY_TTL_SECONDS = 10 * 60
 EVENT_STREAM_MAX_LENGTH = 1000
+OCR_RETENTION_DAYS = 7
+RETENTION_INTERVAL_SECONDS = 60
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 DEFAULT_APP_DIR = Path(__file__).resolve().parents[1] / "BACKEND"
 APP_DIR = Path(os.getenv("APP_DIR", str(DEFAULT_APP_DIR))).resolve()
@@ -187,6 +190,28 @@ def heartbeat_loop(telemetry, stop):
         except redis.exceptions.RedisError:
             logging.exception("could not publish worker heartbeat")
         if stop.wait(HEARTBEAT_INTERVAL_SECONDS):
+            return
+
+
+def retention_loop(client, worker_id, stop):
+    while not stop.is_set():
+        try:
+            counts = cleanup_expired_data(
+                client,
+                worker_id,
+                OCR_RETENTION_DAYS,
+                lambda job, error: update_document(job, "failed", error=error),
+            )
+            if any(counts.values()):
+                logging.info(
+                    "OCR retention cleanup completed events=%s dead_letters=%s jobs=%s",
+                    counts["events"],
+                    counts["dead_letters"],
+                    counts["jobs"],
+                )
+        except (redis.exceptions.RedisError, psycopg.Error):
+            logging.exception("OCR retention cleanup failed")
+        if stop.wait(RETENTION_INTERVAL_SECONDS):
             return
 
 
@@ -458,7 +483,7 @@ def handle_failure(client, message_id, fields, exc, telemetry):
         )
         return
 
-    update_document(job, "failed", error=error)
+    mark_document_failed(job, error, update_document)
     dead_letter = {
         **job,
         "attempt": attempts,
@@ -510,10 +535,18 @@ def run_worker():
         args=(telemetry, heartbeat_stop),
         daemon=True,
     )
+    retention_stop = threading.Event()
+    retention = None
     heartbeat.start()
     try:
         client.ping()
         ensure_group(client)
+        retention = threading.Thread(
+            target=retention_loop,
+            args=(client, worker_id, retention_stop),
+            daemon=True,
+        )
+        retention.start()
         initialize_ocr()
         telemetry.set_status("idle")
         telemetry.publish_event("WORKER_STARTED")
@@ -557,6 +590,9 @@ def run_worker():
     finally:
         heartbeat_stop.set()
         heartbeat.join()
+        if retention is not None:
+            retention_stop.set()
+            retention.join()
         try:
             telemetry.publish_event("WORKER_STOPPED")
             client.delete(telemetry.key)
@@ -588,6 +624,10 @@ def process_claim(client, consumer, message_id, fields, telemetry):
         job["job_id"],
         job.get("document_id", ""),
     )
+    pipeline = client.pipeline(transaction=True)
+    pipeline.hset(job_key(job["job_id"]), mapping={"status": "processing"})
+    pipeline.expire(job_key(job["job_id"]), JOB_TTL_SECONDS)
+    pipeline.execute()
     stop = threading.Event()
     heartbeat = threading.Thread(
         target=refresh_claim,

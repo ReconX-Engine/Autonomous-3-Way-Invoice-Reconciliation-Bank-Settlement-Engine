@@ -69,7 +69,11 @@ func (s *svc) CreatePdfFromBytes(
 		filename += ".pdf"
 	}
 
-	if err := os.MkdirAll(pdfUploadDir, 0750); err != nil {
+	directory, err := uploadDirectory()
+	if err != nil {
+		return repo.Pdf{}, fmt.Errorf("resolve PDF upload directory: %w", err)
+	}
+	if err := os.MkdirAll(directory, 0750); err != nil {
 		return repo.Pdf{}, fmt.Errorf(
 			"create PDF upload directory: %w",
 			err,
@@ -80,7 +84,7 @@ func (s *svc) CreatePdfFromBytes(
 	sha256Hex := hex.EncodeToString(hash[:])
 
 	dst, err := os.CreateTemp(
-		pdfUploadDir,
+		directory,
 		"gmail-pdf-*.pdf",
 	)
 	if err != nil {

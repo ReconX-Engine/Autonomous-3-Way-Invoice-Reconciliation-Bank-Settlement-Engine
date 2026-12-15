@@ -257,6 +257,9 @@ export default function OCRMonitoring() {
           <Card sx={{ mb: 3 }}>
             <CardContent>
               <Typography variant="h6" sx={{ mb: 2 }}>Redis queue and consumers</Typography>
+              <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
+                Jobs waiting longer than 7 days are marked failed; events and dead-letter history older than 7 days are removed automatically.
+              </Typography>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} divider={<Divider flexItem orientation="vertical" />}>
                 <Typography variant="body2">Stream entries: <strong>{queue?.stream_length ?? 0}</strong></Typography>
                 <Typography variant="body2">Pending deliveries: <strong>{queue?.pending_jobs ?? 0}</strong></Typography>

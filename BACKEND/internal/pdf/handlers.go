@@ -188,13 +188,7 @@ func (h *handler) DeletePdf(w http.ResponseWriter, r *http.Request) {
 }
 
 func safeUploadPath(storedPath string) (string, error) {
-	cleanPath := filepath.Clean(filepath.FromSlash(storedPath))
-	relativePath, err := filepath.Rel(pdfUploadDir, cleanPath)
-	if err != nil || filepath.IsAbs(cleanPath) || relativePath == ".." ||
-		relativePath == "." || strings.HasPrefix(relativePath, ".."+string(filepath.Separator)) {
-		return "", fmt.Errorf("path is outside upload directory")
-	}
-	return cleanPath, nil
+	return resolveUploadPath(storedPath)
 }
 
 func (h *handler) CreatePdf(w http.ResponseWriter, r *http.Request) {
@@ -225,13 +219,19 @@ func (h *handler) CreatePdf(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := os.MkdirAll(pdfUploadDir, 0750); err != nil {
+	directory, err := uploadDirectory()
+	if err != nil {
+		log.Printf("resolve PDF upload directory: %v", err)
+		http.Error(w, "could not store PDF", http.StatusInternalServerError)
+		return
+	}
+	if err := os.MkdirAll(directory, 0750); err != nil {
 		log.Printf("create PDF upload directory: %v", err)
 		http.Error(w, "could not store PDF", http.StatusInternalServerError)
 		return
 	}
 
-	dst, err := os.CreateTemp(pdfUploadDir, "pdf-*.pdf")
+	dst, err := os.CreateTemp(directory, "pdf-*.pdf")
 	if err != nil {
 		log.Printf("create PDF upload file: %v", err)
 		http.Error(w, "could not store PDF", http.StatusInternalServerError)

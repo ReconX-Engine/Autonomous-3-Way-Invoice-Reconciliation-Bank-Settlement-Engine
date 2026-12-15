@@ -30,6 +30,7 @@ services:
       MIN_TEXT_CHARS: ${MIN_TEXT_CHARS:-40}
       OCR_DET_LIMIT_SIDE: ${OCR_DET_LIMIT_SIDE:-960}
       REDIS_URL: redis://redis:6379/0
+      APP_DIR: /app
       UPLOAD_DIR: /app/uploads
     depends_on:
       redis:
@@ -90,7 +91,8 @@ services:
       REDIS_ADDR: redis:6379
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-9023300130:AAEp8JhyhqMi_1YgwwxRPWKTM997Jf_1TJo}
       TELEGRAM_MODE: ${TELEGRAM_MODE:-polling}
-      UPLOAD_DIR: uploads
+      APP_DIR: /app
+      UPLOAD_DIR: /app/uploads
     depends_on:
       redis:
         condition: service_healthy

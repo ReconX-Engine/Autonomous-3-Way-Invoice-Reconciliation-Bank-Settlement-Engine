@@ -62,6 +62,8 @@ Paste one value into `JWT_SECRET` and the other into `POSTGRES_PASSWORD` in `BAC
 | `GOOSE_DBSTRING` | For local Go runs/tools | Local PostgreSQL connection string; set it in `BACKEND/.env` using the same password as `POSTGRES_PASSWORD`. Docker Compose supplies the API's value automatically. |
 | `REDIS_ADDR` | For local Go API runs | Redis address; defaults to `localhost:6379`. Docker Compose sets it to `redis:6379`. |
 | `REDIS_URL` | For local OCR service/worker runs | Redis URL; defaults to `redis://localhost:6379/0`. Docker Compose sets it to `redis://redis:6379/0`. |
+| `UPLOAD_DIR` | Optional | Shared PDF/image storage directory. Docker Compose sets `/app/uploads` for the API, OCR service, and worker; local runs default to `uploads` under the application directory. |
+| `APP_DIR` | Optional | Base directory used to resolve relative upload paths. Docker Compose sets `/app` for the API and OCR worker. |
 | `OCR_MAX_ATTEMPTS` | Optional | Maximum worker attempts for a queued OCR job; defaults to `3`. |
 | `SEED_USER_PASSWORD` | Only when creating a test user | Password input consumed by the one-off user-creation command. |
 | `TELEGRAM_BOT_TOKEN` | Optional | Telegram Bot API token for incoming invoice intake. |
@@ -162,7 +164,7 @@ Avoid `docker compose down -v` unless you intend to delete the database volume.
 
 ### Run the optional OCR service and queue worker
 
-The OCR service and worker are an optional Docker Compose profile. The API publishes uploaded PDFs to Redis; the worker reads files from the shared upload volume, runs PaddleOCR, and updates the PDF record with its status and extracted result. From `BACKEND`, start both with:
+The OCR service and worker are an optional Docker Compose profile. The API, OCR service, and worker use the same `/app/uploads` volume; the API queues paths rooted there, and the worker resolves legacy relative paths against `/app`. The worker runs PaddleOCR and updates the PDF record with its status and extracted result. From `BACKEND`, start both with:
 
 ```powershell
 docker compose --profile ocr up -d --build api ocr-service ocr-worker
@@ -171,7 +173,7 @@ docker compose logs -f ocr-worker
 
 The first startup downloads PaddleOCR models and can take several minutes. The OCR HTTP service listens locally at <http://localhost:8000>; check <http://localhost:8000/health> or open <http://localhost:8000/docs> for interactive API documentation. The port is bound to the local machine and is not exposed to the network.
 
-Worker logs include job lifecycle events and per-page `OCR_PAGE_STARTED` / `OCR_PAGE_COMPLETED` events as PaddleOCR yields page results. Worker heartbeats, active-job state, CPU/RAM/GPU samples, and the most recent 1,000 processing events are also published to Redis for the administrator monitoring dashboard.
+Worker logs include job lifecycle events and per-page `OCR_PAGE_STARTED` / `OCR_PAGE_COMPLETED` events as PaddleOCR yields page results. Worker heartbeats, active-job state, CPU/RAM/GPU samples, and the most recent 1,000 processing events are also published to Redis for the administrator monitoring dashboard. While the OCR worker is running, it automatically removes events and dead-letter entries older than 7 days. Unprocessed jobs older than 7 days are marked failed in PostgreSQL and Redis and removed from the queue; jobs actively being processed are retained.
 
 Administrators can open **OCR Monitoring** in the frontend sidebar. It refreshes every three seconds and reads `GET /admin/ocr/monitoring`, which requires the administrator role. Alerts appear in the dashboard when a job runs longer than 10 minutes, a worker heartbeat is older than 30 seconds, the total queue backlog reaches 20 jobs, or a worker/job failure is reported. The default CPU-based Compose profile reports GPU metrics as unavailable unless an NVIDIA runtime and `nvidia-smi` are available in the worker container. Alerts are dashboard-only.
 

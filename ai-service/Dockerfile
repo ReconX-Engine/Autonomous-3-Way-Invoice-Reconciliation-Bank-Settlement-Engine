@@ -16,6 +16,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
 COPY ocr_worker.py .
+COPY ocr_retention.py .
 COPY app ./app
 
 RUN groupadd --gid 10001 app && \
