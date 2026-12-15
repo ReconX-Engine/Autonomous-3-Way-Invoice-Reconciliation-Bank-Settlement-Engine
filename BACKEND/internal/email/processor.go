@@ -31,7 +31,10 @@ var financeEmailOCRPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`\bproforma\b`),
 	regexp.MustCompile(`\bcredit\s+note\b`),
 	regexp.MustCompile(`\bdebit\s+note\b`),
+	regexp.MustCompile(`\bbills?\b`),
 	regexp.MustCompile(`\bbilling\b`),
+	regexp.MustCompile(`\bsupplier\b`),
+	regexp.MustCompile(`\bvendor\b`),
 	regexp.MustCompile(`\bstatement\s+of\s+account\b`),
 	regexp.MustCompile(`\baccounts?\s+payable\b`),
 	regexp.MustCompile(`\bamount\s+due\b`),
@@ -44,12 +47,13 @@ var financeEmailOCRPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`\bdelivery\s+note\b`),
 	regexp.MustCompile(`\bpacking\s+slip\b`),
 	regexp.MustCompile(`\bdispatch\s+note\b`),
-	regexp.MustCompile(`\bshipment\s+receipt\b`),
+	regexp.MustCompile(`\breceipts?\b`),
+	regexp.MustCompile(`\bvouchers?\b`),
 	regexp.MustCompile(`\bbank\s+transfer\b`),
 	regexp.MustCompile(`\btransfer\s+slip\b`),
 	regexp.MustCompile(`\bbank\s+slip\b`),
 	regexp.MustCompile(`\bdeposit\s+slip\b`),
-	regexp.MustCompile(`\bpayment\s+(?:slip|receipt|advice|confirmation|voucher)\b`),
+	regexp.MustCompile(`\bpayments?\b`),
 	regexp.MustCompile(`\bremittance\b`),
 	regexp.MustCompile(`\bsettlement\b`),
 	regexp.MustCompile(`\bwire\s+transfer\b`),
@@ -419,17 +423,31 @@ func shouldEnqueueEmailPDFForOCR(filename, subject, body string) bool {
 
 func normalizeEmailFilterText(input string) string {
 	var b strings.Builder
-	b.Grow(len(input))
+	b.Grow(len(input) + 16)
 	prevSpace := true
+	prevKind := 0
 	for _, r := range strings.ToLower(input) {
-		if unicode.IsLetter(r) || unicode.IsDigit(r) || r == '#' {
+		kind := 0
+		if unicode.IsLetter(r) {
+			kind = 1
+		} else if unicode.IsDigit(r) {
+			kind = 2
+		} else if r == '#' {
+			kind = 3
+		}
+		if kind != 0 {
+			if !prevSpace && ((prevKind == 1 && kind == 2) || (prevKind == 2 && kind == 1)) {
+				b.WriteByte(' ')
+			}
 			b.WriteRune(r)
 			prevSpace = false
+			prevKind = kind
 			continue
 		}
 		if !prevSpace {
 			b.WriteByte(' ')
 			prevSpace = true
+			prevKind = 0
 		}
 	}
 	return strings.TrimSpace(b.String())

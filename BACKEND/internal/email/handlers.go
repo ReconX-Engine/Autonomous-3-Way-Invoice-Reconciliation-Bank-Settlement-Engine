@@ -656,7 +656,17 @@ func (h *handler) GetFeed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	docs, err := h.inboundService.ListRecent(r.Context(), "email", 10)
+	limit := int32(10)
+	if rawLimit := strings.TrimSpace(r.URL.Query().Get("limit")); rawLimit != "" {
+		if parsed, err := strconv.Atoi(rawLimit); err == nil && parsed > 0 {
+			if parsed > 500 {
+				parsed = 500
+			}
+			limit = int32(parsed)
+		}
+	}
+
+	docs, err := h.inboundService.ListRecent(r.Context(), "email", limit)
 	if err != nil {
 		log.Printf("list recent email inbound documents: %v", err)
 		http.Error(w, "could not load email documents", http.StatusInternalServerError)

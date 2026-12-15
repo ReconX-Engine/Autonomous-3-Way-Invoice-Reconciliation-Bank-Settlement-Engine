@@ -262,7 +262,7 @@ Use the email and password entered above to sign in at <http://localhost:5173/lo
 | `GET` | `/admin/ocr/monitoring` | Administrator | Read live OCR queue, workers, resources, events, and alerts |
 | `POST` | `/webhooks/gmail` | Public webhook | Receive Gmail Pub/Sub notifications |
 | `POST` | `/email/sync` | Public | Scan Gmail inbox for new PDF attachments and email messages |
-| `GET` | `/email/feed` | Public | List recent email-extracted inbound documents |
+| `GET` | `/email/feed` | Public | List recent email-extracted inbound documents (optional `?limit=1..500`, default `10`) |
 | `GET` | `/email/mailbox` | Public | Return active Gmail mailbox address and status |
 | `GET` | `/pdf` | Public | List PDF records |
 | `GET` | `/pdf/{id}/file` | Public | View an uploaded PDF inline |
@@ -271,7 +271,7 @@ Use the email and password entered above to sign in at <http://localhost:5173/lo
 | `GET` | `/inbound/{id}/file` | Public | View or download an inbound document file inline |
 | `DELETE` | `/inbound/{id}` | Public | Delete an inbound document and its stored file |
 | `POST` | `/webhooks/telegram` | Public | Telegram intake webhook for invoice documents |
-| `GET` | `/telegram/feed` | Public | Feed of incoming documents received via Telegram |
+| `GET` | `/telegram/feed` | Public | Feed of incoming documents received via Telegram (optional `?limit=1..500`, default `10`) |
 
 Authentication uses an HttpOnly, SameSite=Lax cookie. The login JSON response includes the JWT as `token` alongside the `user` object. JWTs expire after 30 minutes by default or 30 days when “Keep me signed in” is selected. JavaScript cannot read the cookie; browser requests send it with credentials.
 
