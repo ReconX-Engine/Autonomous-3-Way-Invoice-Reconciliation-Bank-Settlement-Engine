@@ -337,6 +337,27 @@ _STOP_PREFIX_RE = re.compile(
     re.IGNORECASE,
 )
 
+_STOP_INLINE_SUMMARY_RE = re.compile(
+    r"\b(?:"
+    r"sub\s*[-]?\s*total"
+    r"|grand\s+total"
+    r"|total\s+due"
+    r"|total\s+amount"
+    r"|amount\s+due"
+    r"|balance\s+due"
+    r"|invoice\s+total"
+    r"|order\s+total"
+    r"|po\s+total"
+    r"|total\s+payable"
+    r"|net\s+total"
+    r"|sales\s+tax"
+    r"|withholding\s+tax"
+    r"|vat"
+    r"|gst"
+    r")\b\s*[:\-–—=]?\s*(?:[$€£¥₹฿]|(?:usd|eur|gbp|cad|aud|inr|jpy|sgd|hkd|nzd|chf|thb)\b)?\s*\d[\d,.]*",
+    re.IGNORECASE,
+)
+
 _STOP_EXACT_LABELS = frozenset(
     {
         "subtotal",
@@ -548,7 +569,7 @@ def _is_stop_line(line: list[OCRBlock]) -> bool:
         return False
 
     lower = text.lower()
-    if _STOP_PREFIX_RE.match(lower):
+    if _STOP_PREFIX_RE.match(lower) or _STOP_INLINE_SUMMARY_RE.search(lower):
         return True
 
     # Strip numeric amounts, percentages, currency symbols/codes, and punctuation
