@@ -2,6 +2,7 @@ package queue
 
 import (
 	"context"
+	"strings"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -27,9 +28,14 @@ type Queue struct {
 	Client *redis.Client
 }
 
-func NewQueue(addr string) *Queue {
+func NewQueue(addrOrURL string) *Queue {
+	if strings.HasPrefix(addrOrURL, "redis://") || strings.HasPrefix(addrOrURL, "rediss://") {
+		if opts, err := redis.ParseURL(addrOrURL); err == nil {
+			return &Queue{Client: redis.NewClient(opts)}
+		}
+	}
 	client := redis.NewClient(&redis.Options{
-		Addr: addr,
+		Addr: addrOrURL,
 	})
 
 	return &Queue{

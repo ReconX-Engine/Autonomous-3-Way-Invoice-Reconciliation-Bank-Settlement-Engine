@@ -69,7 +69,7 @@ func main() {
 
 	logger.Info("connected to database")
 
-	ocrQueue := queue.NewQueue(env.GetString("REDIS_ADDR", "localhost:6379"))
+	ocrQueue := queue.NewQueue(env.GetString("REDIS_URL", env.GetString("REDIS_ADDR", "localhost:6379")))
 	queueCtx, cancelQueuePing := context.WithTimeout(ctx, 5*time.Second)
 	if err := ocrQueue.Ping(queueCtx); err != nil {
 		cancelQueuePing()
