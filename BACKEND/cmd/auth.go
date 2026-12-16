@@ -46,6 +46,13 @@ type contextKey string
 const authUserKey contextKey = "auth_user"
 const authCookieName = "auth_token"
 
+func cookieSameSite(secure bool) http.SameSite {
+	if secure {
+		return http.SameSiteNoneMode
+	}
+	return http.SameSiteLaxMode
+}
+
 func jwtSecret() ([]byte, error) {
 	secret := strings.TrimSpace(env.GetString("JWT_SECRET", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"))
 	if len(secret) < 32 {
@@ -131,13 +138,14 @@ func (app *application) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	secureCookie := r.TLS != nil || strings.EqualFold(os.Getenv("COOKIE_SECURE"), "true")
 	authCookie := &http.Cookie{
 		Name:     authCookieName,
 		Value:    tokenString,
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   r.TLS != nil || strings.EqualFold(os.Getenv("COOKIE_SECURE"), "true"),
-		SameSite: http.SameSiteLaxMode,
+		Secure:   secureCookie,
+		SameSite: cookieSameSite(secureCookie),
 	}
 	if input.Remember {
 		authCookie.MaxAge = int(tokenLifetime.Seconds())
@@ -152,13 +160,14 @@ func (app *application) login(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *application) logout(w http.ResponseWriter, r *http.Request) {
+	secureCookie := r.TLS != nil || strings.EqualFold(os.Getenv("COOKIE_SECURE"), "true")
 	http.SetCookie(w, &http.Cookie{
 		Name:     authCookieName,
 		Value:    "",
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   r.TLS != nil || strings.EqualFold(os.Getenv("COOKIE_SECURE"), "true"),
-		SameSite: http.SameSiteLaxMode,
+		Secure:   secureCookie,
+		SameSite: cookieSameSite(secureCookie),
 		MaxAge:   -1,
 		Expires:  time.Unix(0, 0),
 	})
