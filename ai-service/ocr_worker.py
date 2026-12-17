@@ -528,14 +528,12 @@ def handle_failure(client, message_id, fields, exc, telemetry):
 
 
 def create_redis_client():
-    client = redis.Redis.from_url(REDIS_URL, decode_responses=True)
     try:
-        if client.info("cluster").get("cluster_enabled"):
-            client.close()
-            return redis.RedisCluster.from_url(REDIS_URL, decode_responses=True)
+        cluster_client = redis.RedisCluster.from_url(REDIS_URL, decode_responses=True)
+        cluster_client.ping()
+        return cluster_client
     except Exception:
-        pass
-    return client
+        return redis.Redis.from_url(REDIS_URL, decode_responses=True)
 
 
 def run_worker():
