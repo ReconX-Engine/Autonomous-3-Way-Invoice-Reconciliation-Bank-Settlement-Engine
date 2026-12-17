@@ -25,12 +25,22 @@ type OCRJob struct {
 }
 
 type Queue struct {
-	Client *redis.Client
+	Client redis.UniversalClient
 }
 
 func NewQueue(addrOrURL string) *Queue {
 	if strings.HasPrefix(addrOrURL, "redis://") || strings.HasPrefix(addrOrURL, "rediss://") {
 		if opts, err := redis.ParseURL(addrOrURL); err == nil {
+			clusterClient := redis.NewClusterClient(&redis.ClusterOptions{
+				Addrs:     []string{opts.Addr},
+				Username:  opts.Username,
+				Password:  opts.Password,
+				TLSConfig: opts.TLSConfig,
+			})
+			if err := clusterClient.Ping(context.Background()).Err(); err == nil {
+				return &Queue{Client: clusterClient}
+			}
+			_ = clusterClient.Close()
 			return &Queue{Client: redis.NewClient(opts)}
 		}
 	}

@@ -142,7 +142,7 @@ func (app *application) getOCRMonitoring(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, response)
 }
 
-func collectOCRMonitoring(ctx context.Context, client *redis.Client, now time.Time) (ocrMonitoringResponse, error) {
+func collectOCRMonitoring(ctx context.Context, client redis.UniversalClient, now time.Time) (ocrMonitoringResponse, error) {
 	response := ocrMonitoringResponse{
 		GeneratedAt:     now.UTC(),
 		RefreshInterval: 3,
@@ -237,7 +237,7 @@ func collectOCRMonitoring(ctx context.Context, client *redis.Client, now time.Ti
 	return response, nil
 }
 
-func readOCRWorkers(ctx context.Context, client *redis.Client, now time.Time) ([]ocrWorkerMetrics, error) {
+func readOCRWorkers(ctx context.Context, client redis.UniversalClient, now time.Time) ([]ocrWorkerMetrics, error) {
 	items, err := client.ZRevRangeWithScores(ctx, monitoringWorkerRegistry, 0, 99).Result()
 	if err != nil {
 		return nil, fmt.Errorf("read OCR worker registry: %w", err)
@@ -293,7 +293,7 @@ func readOCRWorkers(ctx context.Context, client *redis.Client, now time.Time) ([
 	return workers, nil
 }
 
-func readOCREvents(ctx context.Context, client *redis.Client) ([]ocrMonitoringEvent, error) {
+func readOCREvents(ctx context.Context, client redis.UniversalClient) ([]ocrMonitoringEvent, error) {
 	messages, err := client.XRevRangeN(ctx, monitoringEventStream, "+", "-", 50).Result()
 	if err != nil {
 		if err == redis.Nil {
