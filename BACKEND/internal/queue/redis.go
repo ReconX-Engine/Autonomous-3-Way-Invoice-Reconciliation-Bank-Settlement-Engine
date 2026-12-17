@@ -65,22 +65,30 @@ func (q *Queue) EnqueueOCRJob(
 	}
 
 	statusKey := "ocr:job:" + job.JobID
-	pipe := q.Client.TxPipeline()
-	pipe.HSet(ctx, statusKey, map[string]interface{}{
+	if err := q.Client.HSet(ctx, statusKey, map[string]interface{}{
 		"job_id":      job.JobID,
 		"document_id": job.DocumentID,
 		"status":      "queued",
 		"attempts":    0,
-	})
-	pipe.Expire(ctx, statusKey, jobStatusTTL)
-	pipe.XAdd(ctx, &redis.XAddArgs{
+	}).Err(); err != nil {
+		return err
+	}
+
+	if err := q.Client.Expire(ctx, statusKey, jobStatusTTL).Err(); err != nil {
+		return err
+	}
+
+	if err := q.Client.XAdd(ctx, &redis.XAddArgs{
 		Stream: ocrJobsStream,
 		Values: map[string]interface{}{
 			"payload": string(payload),
 		},
-	})
-	_, err = pipe.Exec(ctx)
-	return err
+	}).Err(); err != nil {
+		_ = q.Client.Del(ctx, statusKey).Err()
+		return err
+	}
+
+	return nil
 }
 
 func validateOCRJob(job OCRJob) error {
