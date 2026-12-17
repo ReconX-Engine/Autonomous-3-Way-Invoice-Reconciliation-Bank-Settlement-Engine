@@ -225,11 +225,23 @@ def ensure_group(client):
             raise
 
 
-def resolve_file_path(file_path):
+def resolve_file_path(file_path, document_id=None):
     candidate = Path(file_path)
     if not candidate.is_absolute():
         candidate = APP_DIR / candidate
-    resolved = candidate.resolve(strict=True)
+    try:
+        resolved = candidate.resolve(strict=True)
+    except FileNotFoundError:
+        backend_url = os.getenv("BACKEND_API_URL", "http://ca-api:8080").strip()
+        if not document_id or not backend_url:
+            raise
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        temp_path = (UPLOAD_DIR / f"worker-{document_id}.pdf").resolve()
+        url = f"{backend_url.rstrip('/')}/pdf/{document_id}/file"
+        import urllib.request
+        with urllib.request.urlopen(url, timeout=60) as resp, open(temp_path, "wb") as out:
+            out.write(resp.read())
+        resolved = temp_path.resolve(strict=True)
     try:
         resolved.relative_to(UPLOAD_DIR)
     except ValueError as exc:
@@ -319,7 +331,7 @@ def process_message(client, consumer, message_id, fields, telemetry):
         document_id=document_id,
         stream_id=message_id,
     )
-    file_path = resolve_file_path(job["file_path"])
+    file_path = resolve_file_path(job["file_path"], document_id=document_id)
 
     update_document(job, "processing")
     client.hset(
