@@ -175,12 +175,10 @@ class WorkerTelemetry:
             "system_memory_percent": memory.percent,
             "gpu": json.dumps(read_gpu_metrics()),
         }
-        pipeline = self.client.pipeline(transaction=True)
-        pipeline.hset(self.key, mapping={key: str(value) for key, value in metrics.items()})
-        pipeline.expire(self.key, WORKER_TTL_SECONDS)
-        pipeline.zadd(WORKER_REGISTRY, {self.worker_id: now})
-        pipeline.zremrangebyscore(WORKER_REGISTRY, 0, now - WORKER_REGISTRY_TTL_SECONDS)
-        pipeline.execute()
+        self.client.hset(self.key, mapping={key: str(value) for key, value in metrics.items()})
+        self.client.expire(self.key, WORKER_TTL_SECONDS)
+        self.client.zadd(WORKER_REGISTRY, {self.worker_id: now})
+        self.client.zremrangebyscore(WORKER_REGISTRY, 0, now - WORKER_REGISTRY_TTL_SECONDS)
 
 
 def heartbeat_loop(telemetry, stop):
@@ -374,8 +372,7 @@ def process_message(client, consumer, message_id, fields, telemetry):
             store="postgresql",
         )
 
-    pipeline = client.pipeline(transaction=True)
-    pipeline.hset(
+    client.hset(
         job_key(job_id),
         mapping={
             "status": "done",
@@ -383,10 +380,9 @@ def process_message(client, consumer, message_id, fields, telemetry):
             "result": json.dumps(enriched_result),
         },
     )
-    pipeline.expire(job_key(job_id), JOB_TTL_SECONDS)
-    pipeline.xack(STREAM, GROUP, message_id)
-    pipeline.xdel(STREAM, message_id)
-    pipeline.execute()
+    client.expire(job_key(job_id), JOB_TTL_SECONDS)
+    client.xack(STREAM, GROUP, message_id)
+    client.xdel(STREAM, message_id)
 
     logging.info(
         "event=RESULT_SAVED component=ocr-worker job_id=%s document_id=%s store=redis",
@@ -458,16 +454,14 @@ def handle_failure(client, message_id, fields, exc, telemetry):
     if will_retry:
         time.sleep(min(2 ** attempts, 30))
         job["attempt"] = attempts
-        pipeline = client.pipeline(transaction=True)
-        pipeline.xadd(STREAM, {"payload": json.dumps(job)})
-        pipeline.hset(
+        client.xadd(STREAM, {"payload": json.dumps(job)})
+        client.hset(
             job_key(job_id),
             mapping={"status": "queued", "attempts": attempts, "error": error[:2000]},
         )
-        pipeline.expire(job_key(job_id), JOB_TTL_SECONDS)
-        pipeline.xack(STREAM, GROUP, message_id)
-        pipeline.xdel(STREAM, message_id)
-        pipeline.execute()
+        client.expire(job_key(job_id), JOB_TTL_SECONDS)
+        client.xack(STREAM, GROUP, message_id)
+        client.xdel(STREAM, message_id)
         logging.info(
             "event=JOB_ACKNOWLEDGED component=ocr-worker job_id=%s document_id=%s stream_id=%s reason=retry_enqueued",
             job_id,
@@ -489,16 +483,14 @@ def handle_failure(client, message_id, fields, exc, telemetry):
         "attempt": attempts,
         "error": error[:2000],
     }
-    pipeline = client.pipeline(transaction=True)
-    pipeline.xadd(DEAD_LETTER_STREAM, {"payload": json.dumps(dead_letter)})
-    pipeline.hset(
+    client.xadd(DEAD_LETTER_STREAM, {"payload": json.dumps(dead_letter)})
+    client.hset(
         job_key(job_id),
         mapping={"status": "failed", "attempts": attempts, "error": error[:2000]},
     )
-    pipeline.expire(job_key(job_id), JOB_TTL_SECONDS)
-    pipeline.xack(STREAM, GROUP, message_id)
-    pipeline.xdel(STREAM, message_id)
-    pipeline.execute()
+    client.expire(job_key(job_id), JOB_TTL_SECONDS)
+    client.xack(STREAM, GROUP, message_id)
+    client.xdel(STREAM, message_id)
     logging.info(
         "event=JOB_ACKNOWLEDGED component=ocr-worker job_id=%s document_id=%s stream_id=%s reason=dead_lettered",
         job_id,
@@ -523,8 +515,19 @@ def handle_failure(client, message_id, fields, exc, telemetry):
         remove_job_file(Path(job["file_path"]))
 
 
-def run_worker():
+def create_redis_client():
     client = redis.Redis.from_url(REDIS_URL, decode_responses=True)
+    try:
+        if client.info("cluster").get("cluster_enabled"):
+            client.close()
+            return redis.RedisCluster.from_url(REDIS_URL, decode_responses=True)
+    except Exception:
+        pass
+    return client
+
+
+def run_worker():
+    client = create_redis_client()
     worker_name = os.getenv("WORKER_NAME", socket.gethostname())
     worker_id = f"{worker_name}-{uuid.uuid4().hex[:8]}"
     consumer = worker_id
@@ -624,10 +627,8 @@ def process_claim(client, consumer, message_id, fields, telemetry):
         job["job_id"],
         job.get("document_id", ""),
     )
-    pipeline = client.pipeline(transaction=True)
-    pipeline.hset(job_key(job["job_id"]), mapping={"status": "processing"})
-    pipeline.expire(job_key(job["job_id"]), JOB_TTL_SECONDS)
-    pipeline.execute()
+    client.hset(job_key(job["job_id"]), mapping={"status": "processing"})
+    client.expire(job_key(job["job_id"]), JOB_TTL_SECONDS)
     stop = threading.Event()
     heartbeat = threading.Thread(
         target=refresh_claim,
